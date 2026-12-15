@@ -184,6 +184,57 @@
   .sub .chk{width:18px;height:18px}
   .progress{height:6px;background:var(--hover);border-radius:3px;overflow:hidden;margin-top:2px}
   .progress div{height:100%;background:var(--accent)}
+  /* check list（清單內） */
+  .cl{margin:6px 0 2px;display:flex;flex-direction:column;gap:1px;border-left:2px solid var(--line-soft);padding-left:10px}
+  .cl-item{display:flex;align-items:center;gap:8px;padding:2px 4px;border-radius:5px;font-size:13.5px;min-height:26px}
+  .cl-item:hover{background:var(--hover)}
+  .cl-item .chk{width:16px;height:16px;border-width:2px;margin:0}
+  .cl-item .chk.done::after{width:7px;height:4px}
+  .cl-item .cl-text{flex:1;min-width:0;word-break:break-word;cursor:text}
+  .cl-item.done .cl-text{text-decoration:line-through;color:var(--faint)}
+  .cl-item .cl-due{font-size:12px;color:var(--muted);white-space:nowrap}
+  .cl-item .cl-due.over{color:var(--red);font-weight:600}.cl-item .cl-due.today{color:var(--accent-ink);font-weight:600}
+  .cl-item .cl-x{visibility:hidden;font-size:12px}
+  .cl-item:hover .cl-x{visibility:visible}
+  .cl-item .cl-edit{flex:1;border:1px solid var(--accent);border-radius:5px;padding:2px 6px;background:var(--input);font-size:13.5px}
+  .cl-add input{width:100%;border:1px dashed transparent;background:transparent;padding:3px 6px;font-size:13px;border-radius:5px;color:var(--muted)}
+  .cl-add input:hover,.cl-add input:focus{border-color:var(--line);background:var(--input);color:var(--ink);outline:none}
+  .cl-toggle{cursor:pointer;border-radius:10px;padding:0 6px;background:var(--hover);display:inline-flex;align-items:center;gap:4px}
+  .cl-toggle:hover{background:var(--accent-soft);color:var(--accent-ink)}
+  .cl-toggle .bar{display:inline-block;width:34px;height:5px;border-radius:3px;background:var(--line);overflow:hidden;vertical-align:middle}
+  .cl-toggle .bar i{display:block;height:100%;background:var(--accent)}
+  .cl-toggle.all{background:var(--green-soft);color:var(--green)}
+  .cl-addbtn{visibility:hidden;font-size:12px;color:var(--muted);cursor:pointer;border:none;background:none;padding:0 4px;border-radius:4px}
+  .task:hover .cl-addbtn{visibility:visible}
+  .cl-addbtn:hover{color:var(--accent-ink);background:var(--accent-soft)}
+  @media (hover:none){ .cl-addbtn{display:none} }
+  .kprog{height:4px;border-radius:2px;background:var(--line-soft);overflow:hidden;margin-top:6px}
+  .kprog i{display:block;height:100%;background:var(--accent)}
+  .step-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line-soft);cursor:pointer}
+  .step-row:last-child{border-bottom:none}
+  .step-row:hover{background:var(--hover)}
+  .step-row .chk{width:18px;height:18px}
+  .step-row .parent{font-size:12.5px;color:var(--muted)}
+  /* drawer check list */
+  .sub{display:flex;align-items:center;gap:6px;border-radius:6px;padding:1px 2px}
+  .sub.dragging{opacity:.4}
+  .sub.drop-above{box-shadow:0 -2px 0 var(--accent)}
+  .sub .grip{cursor:grab;color:var(--faint);font-size:13px;padding:0 2px;user-select:none}
+  .sub input[type=date]{width:130px;padding:3px 6px;font-size:12.5px;border:1px solid transparent;background:transparent;border-radius:5px;color:var(--muted)}
+  .sub input[type=date]:hover,.sub input[type=date]:focus{border-color:var(--line);background:var(--input)}
+  .sub input[type=date].empty{color:transparent;width:34px}
+  .sub input[type=date].empty:focus,.sub input[type=date].empty:hover{color:var(--muted);width:130px}
+  .tpl-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .tpl-row select,.tpl-row input{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--input);font-size:13px}
+  .sync-btn{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:3px 10px;font-size:12.5px;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+  .sync-btn:hover{border-color:var(--accent);color:var(--ink)}
+  .sync-dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+  .sync-dot.ok{background:var(--green)} .sync-dot.busy{background:var(--amber);animation:pulse 1s infinite} .sync-dot.err{background:var(--red)}
+  @keyframes pulse{50%{opacity:.3}}
+  .steps{margin:6px 0 0;padding-left:20px;font-size:13.5px;color:var(--ink)}
+  .steps li{margin-bottom:6px}
+  .steps code{font-family:var(--mono);background:var(--hover);padding:0 4px;border-radius:3px;font-size:12.5px}
+  .sync-grid input{width:100%}
   .meta-foot{font-size:12px;color:var(--faint);border-top:1px solid var(--line-soft);padding-top:10px}
 
   .center{position:fixed;inset:0;background:rgba(15,22,20,.42);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -282,6 +333,7 @@
     <div class="topbar">
       <button class="menu-btn" id="menu-btn" aria-label="選單">☰</button>
       <h1 id="view-title">今天</h1>
+      <button class="sync-btn hidden" id="sync-btn" title="立即同步"><span class="sync-dot" id="sync-dot"></span><span id="sync-txt">同步</span></button>
       <span class="date" id="today-date"></span>
     </div>
     <div id="banners"></div>
@@ -292,7 +344,7 @@
         <button class="btn primary sm" id="quick-add">新增</button>
       </div>
       <div class="quick-preview" id="quick-preview"></div>
-      <div class="quick-hint">快速語法：<code>#專案</code> <code>+標籤</code> <code>!高</code> <code>!中</code> <code>!低</code> 日期 <code>今天</code> <code>明天</code> <code>週五</code> <code>下週一</code> <code>12/20</code> 時間 <code>14:30</code> 重複 <code>每天</code> <code>每週</code> <code>每月</code>　・　快捷鍵 <kbd>N</kbd> 新增 <kbd>/</kbd> 搜尋</div>
+      <div class="quick-hint">快速語法：<code>#專案</code> <code>+標籤</code> <code>!高</code> <code>!中</code> <code>!低</code> 日期 <code>今天</code> <code>明天</code> <code>週五</code> <code>下週一</code> <code>12/20</code> 時間 <code>14:30</code> 重複 <code>每天</code> <code>每週</code> <code>每月</code> 步驟 <code>；</code>　・　快捷鍵 <kbd>N</kbd> 新增 <kbd>/</kbd> 搜尋</div>
     </div>
     <div id="view"></div>
   </main>
@@ -320,15 +372,20 @@
     { id: "p5", name: "研究", color: "#9a3d5c" },
     { id: "p6", name: "個人", color: "#44515c" }
   ];
-  var DB = load() || { v: 1, tasks: [], projects: DEFAULT_PROJECTS, settings: {}, lastBackup: null };
-  DB.settings = Object.assign({ theme: "light", accent: "teal", customAccent: "#3a7d4f", bgColor: "", wpBlur: 0, wpDim: 20, glass: 82, contentWidth: "full", wpPos: "", weekStart: 1, showDoneToday: true, defaultProject: "" }, DB.settings || {});
-  DB.tasks = DB.tasks || []; DB.projects = DB.projects || [];
+  var DB = load() || { v: 1, tasks: [], projects: DEFAULT_PROJECTS, settings: {}, lastBackup: null, templates: [] };
+  DB.settings = Object.assign({ theme: "light", accent: "teal", customAccent: "#3a7d4f", bgColor: "", wpBlur: 0, wpDim: 20, glass: 82, contentWidth: "full", wpPos: "", clOpen: true, weekStart: 1, showDoneToday: true, defaultProject: "" }, DB.settings || {});
+  DB.tasks = DB.tasks || []; DB.projects = DB.projects || []; DB.deleted = DB.deleted || {}; DB.templates = DB.templates || [];
+  function nowIso() { return new Date().toISOString(); }
+  function markProjects() { DB.projectsAt = nowIso(); }
+  function markTemplates() { DB.templatesAt = nowIso(); }
+  function tombstone(id) { DB.deleted[id] = nowIso(); }
   var saveTimer = null;
   function save() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
       try { localStorage.setItem(KEY, JSON.stringify(DB)); storageOK = true; }
       catch (e) { storageOK = false; }
+      if (typeof Sync !== "undefined" && !Sync.applying) Sync.schedule();
       renderFoot();
     }, 120);
   }
@@ -417,7 +474,7 @@
     for (var j = 0; j < DB.projects.length; j++) if (DB.projects[j].name.toLowerCase().replace(/\s+/g, "").indexOf(low) === 0) return DB.projects[j].id;
     var colors = ["#2d5b8a", "#0f5c56", "#5b4a8a", "#b5762b", "#9a3d5c", "#44515c", "#3a7d4f", "#8a5a2d"];
     var np = { id: "p" + uid(), name: name, color: colors[DB.projects.length % colors.length] };
-    DB.projects.push(np);
+    DB.projects.push(np); markProjects();
     return np.id;
   }
 
@@ -449,6 +506,12 @@
     else if (t.repeat === "yearly") d = new Date(d.getFullYear() + 1, d.getMonth(), d.getDate());
     return ymd(d);
   }
+  function restoreTasks(snap) {
+    var now = nowIso(), keep = {};
+    snap.forEach(function (t) { keep[t.id] = 1; var cur = getTask(t.id); if (!cur || JSON.stringify(cur) !== JSON.stringify(t)) t.updatedAt = now; delete DB.deleted[t.id]; });
+    DB.tasks.forEach(function (t) { if (!keep[t.id]) tombstone(t.id); });
+    DB.tasks = snap;
+  }
   function setDone(t, done) {
     var snapshot = JSON.parse(JSON.stringify(DB.tasks));
     if (done) {
@@ -456,12 +519,14 @@
       var spawned = null;
       if (t.repeat) {
         spawned = newTask({ title: t.title, notes: t.notes, project: t.project, tags: t.tags.slice(), priority: t.priority, due: nextDue(t), time: t.time, repeat: t.repeat,
-          subtasks: t.subtasks.map(function (s) { return { id: uid(), text: s.text, done: false }; }), seriesId: t.seriesId || t.id });
+          subtasks: [], seriesId: t.seriesId || t.id });
+        var shift = t.due && spawned.due ? diffDays(spawned.due, t.due) : 0;
+        spawned.subtasks = t.subtasks.map(function (s) { return { id: uid(), text: s.text, done: false, due: s.due && shift ? ymd(addDays(parseYmd(s.due), shift)) : (s.due || "") }; });
         t.repeat = ""; // the finished occurrence no longer repeats
         DB.tasks.push(spawned);
       }
       save(); render();
-      toast(spawned ? "已完成，下次：" + fmtDue(spawned) : "已完成「" + t.title + "」", function () { DB.tasks = snapshot; save(); render(); });
+      toast(spawned ? "已完成，下次：" + fmtDue(spawned) : "已完成「" + t.title + "」", function () { restoreTasks(snapshot); save(); render(); });
     } else {
       t.status = "todo"; t.doneAt = null; touch(t); save(); render();
     }
@@ -469,17 +534,17 @@
   function deleteTask(id) {
     var snapshot = JSON.parse(JSON.stringify(DB.tasks));
     var t = getTask(id);
-    DB.tasks = DB.tasks.filter(function (x) { return x.id !== id; });
+    DB.tasks = DB.tasks.filter(function (x) { return x.id !== id; }); tombstone(id);
     save(); render(); closeLayer();
-    toast("已刪除「" + (t ? t.title : "") + "」", function () { DB.tasks = snapshot; save(); render(); });
+    toast("已刪除「" + (t ? t.title : "") + "」", function () { restoreTasks(snapshot); save(); render(); });
   }
 
   /* ================= toast ================= */
   var toastTimer = null;
-  function toast(msg, undo) {
+  function toast(msg, undo, label) {
     var old = document.querySelector(".toast"); if (old) old.remove();
     var el = document.createElement("div"); el.className = "toast";
-    el.innerHTML = "<span>" + esc(msg) + "</span>" + (undo ? "<button>復原</button>" : "");
+    el.innerHTML = "<span>" + esc(msg) + "</span>" + (undo ? "<button>" + esc(label || "復原") + "</button>" : "");
     document.body.appendChild(el);
     if (undo) el.querySelector("button").addEventListener("click", function () { undo(); el.remove(); });
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.remove(); }, undo ? 6000 : 3200);
@@ -510,9 +575,10 @@
     }
     if (t.repeat) parts.push("<span>🔁 " + REPEAT[t.repeat] + "</span>");
     if (t.status === "doing" || t.status === "waiting") parts.push('<span class="st ' + t.status + '">' + STATUS[t.status] + "</span>");
-    if (t.subtasks.length) {
-      var d = t.subtasks.filter(function (s) { return s.done; }).length;
-      parts.push("<span>☑ " + d + "/" + t.subtasks.length + "</span>");
+    if (t.subtasks.length && !opts.noCl) {
+      var d = t.subtasks.filter(function (s) { return s.done; }).length, open = clOpen(t);
+      parts.push('<span class="cl-toggle' + (d === t.subtasks.length ? " all" : "") + '" data-cltoggle="' + t.id + '" title="' + (open ? "收合" : "展開") + ' check list">☑ ' + d + "/" + t.subtasks.length +
+        ' <span class="bar"><i style="width:' + Math.round(d / t.subtasks.length * 100) + '%"></i></span> ' + (open ? "▴" : "▾") + "</span>");
     }
     if (t.notes) parts.push('<span title="有備註">📝</span>');
     if (!opts.noProj) { var pb = projBadge(t); if (pb) parts.push(pb); }
@@ -521,11 +587,30 @@
     return parts.length ? '<div class="task-meta">' + parts.join("") + "</div>" : "";
   }
   function priColor(p) { return p === 3 ? "var(--red)" : p === 2 ? "var(--amber)" : p === 1 ? "var(--blue)" : "transparent"; }
+  function clOpen(t) { return t.clOpen === undefined || t.clOpen === null ? (t.status !== "done" && !!DB.settings.clOpen) : !!t.clOpen; }
+  function stepDueHtml(sItem) {
+    if (!sItem.due) return "";
+    var t0 = todayStr(), cls = !sItem.done && sItem.due < t0 ? "over" : (!sItem.done && sItem.due === t0 ? "today" : "");
+    return '<span class="cl-due ' + cls + '">' + esc(fmtDue({ due: sItem.due })) + "</span>";
+  }
+  function clHtml(t) {
+    var showList = (t.subtasks.length && clOpen(t)) || V.clAddFor === t.id;
+    if (!showList) return "";
+    return '<div class="cl" data-cl="' + t.id + '">' + t.subtasks.map(function (si) {
+      var editing = V.clEdit === t.id + ":" + si.id;
+      return '<div class="cl-item' + (si.done ? " done" : "") + '"><button class="chk' + (si.done ? " done" : "") + '" data-clchk="' + t.id + ":" + si.id + '" title="' + (si.done ? "取消勾選" : "完成這一步") + '"></button>' +
+        (editing ? '<input class="cl-edit" data-cledit="' + t.id + ":" + si.id + '" value="' + esc(si.text) + '">' : '<span class="cl-text" data-cltext="' + t.id + ":" + si.id + '" title="點一下修改">' + esc(si.text) + "</span>") +
+        stepDueHtml(si) + '<button class="icon-btn cl-x" data-cldel="' + t.id + ":" + si.id + '" title="刪除這一步">✕</button></div>';
+    }).join("") + (t.status === "done" ? "" : '<div class="cl-add"><input data-cladd="' + t.id + '" placeholder="＋ 新增步驟（Enter）" title="可以順便打日期，例如「送簽 週五」；貼上多行會一次新增多個步驟"></div>') + "</div>";
+  }
   function taskRow(t, opts) {
+    opts = opts || {};
     return '<div class="task' + (t.status === "done" ? " is-done" : "") + '" data-open="' + t.id + '">' +
       '<span class="pbar" style="background:' + priColor(t.priority) + '"></span>' +
       '<button class="chk p' + t.priority + (t.status === "done" ? " done" : "") + '" data-chk="' + t.id + '" title="' + (t.status === "done" ? "標記未完成" : "完成") + '"></button>' +
-      '<div class="task-body"><div class="task-title">' + esc(t.title) + "</div>" + metaHtml(t, opts) + "</div></div>";
+      '<div class="task-body"><div class="task-title">' + esc(t.title) +
+      (!t.subtasks.length && t.status !== "done" && !opts.noCl ? ' <button class="cl-addbtn" data-clstart="' + t.id + '" title="新增 check list">＋ check list</button>' : "") + "</div>" +
+      metaHtml(t, opts) + (opts.noCl ? "" : clHtml(t)) + "</div></div>";
   }
   function group(title, tasks, opts) {
     opts = opts || {};
@@ -563,9 +648,20 @@
     if (!over.length && !today.length && !doing.length && !high.length) {
       html += '<div class="empty-big"><div class="e">☀</div>今天沒有待辦事項' + (doneToday.length ? "，已完成 " + doneToday.length + " 件，辛苦了！" : "。在上方輸入框新增一件吧。") + "</div>";
     }
-    html += group("逾期", over, { red: true }) + group("今天", today, { noDue: false }) + group("進行中（未排日期）", doing) + group("高優先（未排日期）", high);
+    html += group("逾期", over, { red: true }) + group("今天", today, { noDue: false }) + stepsGroup(open) + group("進行中（未排日期）", doing) + group("高優先（未排日期）", high);
     if (DB.settings.showDoneToday && doneToday.length) html += group("今天已完成", doneToday);
     return html;
+  }
+  function stepsGroup(open) {
+    var t0 = todayStr(), rows = [];
+    open.forEach(function (t) { t.subtasks.forEach(function (si) { if (!si.done && si.due && si.due <= t0) rows.push({ t: t, s: si }); }); });
+    if (!rows.length) return "";
+    rows.sort(function (a, b) { return a.s.due < b.s.due ? -1 : a.s.due > b.s.due ? 1 : 0; });
+    return '<div class="group"><div class="group-h">今天要做的步驟 <span class="n">' + rows.length + '</span></div><div class="list">' + rows.map(function (r) {
+      var p = proj(r.t.project);
+      return '<div class="step-row" data-open="' + r.t.id + '"><button class="chk" data-clchk="' + r.t.id + ":" + r.s.id + '"></button><div style="flex:1;min-width:0"><div>' + esc(r.s.text) + ' <span class="cl-item" style="display:inline;padding:0">' + stepDueHtml(r.s) + "</span></div>" +
+        '<div class="parent">↳ ' + esc(r.t.title) + (p ? '　<span class="pdot" style="display:inline-block;background:' + esc(p.color) + '"></span> ' + esc(p.name) : "") + "</div></div></div>";
+    }).join("") + "</div></div>";
   }
   function vUpcoming() {
     var t0 = todayStr(), open = scoped().filter(isOpen), html = "";
@@ -630,7 +726,7 @@
         items.map(function (t) {
           var p = proj(t.project);
           return '<div class="kcard" draggable="true" data-drag="' + t.id + '" data-open="' + t.id + '" style="border-left-color:' + (p ? esc(p.color) : "var(--line)") + '">' +
-            '<div class="task-title"' + (t.status === "done" ? ' style="text-decoration:line-through;color:var(--faint)"' : "") + ">" + (t.priority === 3 ? '<span style="color:var(--red)">‼ </span>' : "") + esc(t.title) + "</div>" + metaHtml(t) + "</div>";
+            '<div class="task-title"' + (t.status === "done" ? ' style="text-decoration:line-through;color:var(--faint)"' : "") + ">" + (t.priority === 3 ? '<span style="color:var(--red)">‼ </span>' : "") + esc(t.title) + "</div>" + metaHtml(t, { noCl: true }) + (t.subtasks.length ? (function () { var d = t.subtasks.filter(function (x) { return x.done; }).length; return '<div class="task-meta"><span>☑ ' + d + "/" + t.subtasks.length + '</span></div><div class="kprog"><i style="width:' + Math.round(d / t.subtasks.length * 100) + '%"></i></div>'; })() : "") + "</div>";
         }).join("") + "</div>";
     }).join("") + "</div>" + '<p style="font-size:12.5px;color:var(--faint)">拖曳卡片到其他欄改變狀態；手機上點卡片進去改狀態。</p>';
   }
@@ -733,9 +829,14 @@
       '<label></label><div><button class="btn sm" id="s-ui-reset">外觀全部恢復預設</button></div>' +
       '<label>週起始日</label><div class="seg" id="s-week"><button data-v="1"' + (+s.weekStart === 1 ? ' class="sel"' : "") + '>週一</button><button data-v="0"' + (+s.weekStart === 0 ? ' class="sel"' : "") + ">週日</button></div>" +
       '<label>今天頁</label><label style="color:var(--ink)"><input type="checkbox" id="s-donetoday"' + (s.showDoneToday ? " checked" : "") + "> 顯示今天已完成的任務</label>" +
+      '<label>Check list</label><label style="color:var(--ink)"><input type="checkbox" id="s-clopen"' + (s.clOpen ? " checked" : "") + "> 在清單裡預設展開每個任務的 check list</label>" +
       "</div></div>" +
+      '<div class="card"><h3>Check list 範本</h3>' + ((DB.templates || []).length ? (DB.templates || []).map(function (k) {
+        return '<div class="proj-edit"><span style="flex:1"><b>' + esc(k.name) + '</b> <span style="font-size:12.5px;color:var(--muted)">' + k.items.length + " 步：" + esc(k.items.map(function (x) { return x.text; }).slice(0, 5).join(" → ")) + (k.items.length > 5 ? " …" : "") + '</span></span><button class="icon-btn" data-tpldel="' + k.id + '" title="刪除範本" style="color:var(--red)">✕</button></div>';
+      }).join("") : '<p style="margin:0;font-size:13.5px;color:var(--muted)">還沒有範本。在任務的 check list 下方按「把這份 check list 存成範本」，下次新任務就能一鍵套用同一套流程。</p>') + "</div>" +
       '<div class="card"><h3>提醒</h3><p style="margin:0 0 10px;font-size:13.5px;color:var(--muted)">有設時間的任務，到時間會跳出桌面通知（這個網頁需開著，分頁縮小沒關係）。</p>' +
       '<button class="btn" id="s-notify">開啟桌面通知</button> <span style="font-size:13px;color:var(--muted)" id="s-notify-st"></span></div>' +
+      Sync.cardHtml() +
       '<div class="card"><h3>備份與還原</h3>' +
       '<p style="margin:0 0 10px;font-size:13.5px;color:var(--muted)">資料只存在<b>這台電腦的這個瀏覽器</b>裡。清除瀏覽器資料或換電腦就會不見，建議每週備份一次。換電腦時，在新電腦用「匯入備份」還原。</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="s-export">下載備份（JSON）</button><button class="btn" id="s-import">匯入備份…</button><button class="btn" id="s-csv">匯出 Excel（CSV）</button><input type="file" id="s-file" accept=".json,application/json" class="hidden"></div>' +
@@ -788,13 +889,14 @@
   function renderFoot() {
     var lb = DB.lastBackup, days = lb ? Math.floor((Date.now() - new Date(lb)) / 86400000) : null;
     $("side-foot").innerHTML = !storageOK ? '<span class="warn">⚠ 瀏覽器無法儲存資料</span>' :
-      (lb ? "上次備份：" + (days === 0 ? "今天" : days + " 天前") : '<span class="warn">尚未備份過</span>') + '<br><span style="color:var(--faint)">v1.2</span>';
+      (typeof Sync !== "undefined" && Sync.enabled()) ? '☁ 雲端同步已開啟<br><span style="color:var(--faint)">v1.4</span>' :
+      (lb ? "上次備份：" + (days === 0 ? "今天" : days + " 天前") : '<span class="warn">尚未備份過</span>') + '<br><span style="color:var(--faint)">v1.4</span>';
   }
   function renderBanners() {
     var h = "";
     if (!storageOK) h += '<div class="banner red">⚠ 這個瀏覽器目前無法保存資料（可能是無痕模式或儲存空間被封鎖）。關閉分頁後任務會消失，請先下載備份。</div>';
     var lb = DB.lastBackup, days = lb ? (Date.now() - new Date(lb)) / 86400000 : null;
-    if (storageOK && DB.tasks.length >= 5 && (days === null || days > 7) && V.view !== "settings")
+    if (storageOK && DB.tasks.length >= 5 && (days === null || days > 7) && V.view !== "settings" && !(typeof Sync !== "undefined" && Sync.enabled()))
       h += '<div class="banner">💾 ' + (lb ? "已經 " + Math.floor(days) + " 天沒備份了" : "還沒有備份過") + '，資料只存在這個瀏覽器裡。<button class="btn sm" id="bn-backup">立即下載備份</button></div>';
     $("banners").innerHTML = h;
     var b = $("bn-backup"); if (b) b.onclick = exportJson;
@@ -807,8 +909,9 @@
       b.addEventListener("click", function (e) { e.stopPropagation(); var t = getTask(b.dataset.chk); if (t) setDone(t, t.status !== "done"); });
     });
     view.querySelectorAll("[data-open]").forEach(function (el) {
-      el.addEventListener("click", function (e) { if (e.target.closest("[data-chk]")) return; e.stopPropagation(); openTask(el.dataset.open); });
+      el.addEventListener("click", function (e) { if (e.target.closest("[data-chk],[data-clchk],.cl,[data-cltoggle],[data-clstart]")) return; e.stopPropagation(); openTask(el.dataset.open); });
     });
+    bindChecklist(view);
     if (V.view === "all") {
       $("f-q").addEventListener("input", function () { V.q = this.value; var pos = this.selectionStart; render(); var q = $("f-q"); q.focus(); q.setSelectionRange(pos, pos); });
       $("f-proj").onchange = function () { V.project = this.value; render(); };
@@ -827,6 +930,74 @@
       });
     }
     if (V.view === "settings") bindSettings();
+  }
+  function splitRef(ref) { var i = ref.indexOf(":"); var t = getTask(ref.slice(0, i)); if (!t) return null; var si = null; t.subtasks.forEach(function (x) { if (x.id === ref.slice(i + 1)) si = x; }); return si ? { t: t, s: si } : null; }
+  function parseStep(text) { var r = parseQuick(text); return { id: uid(), text: r.title || text.trim(), done: false, due: r.due || "" }; }
+  function toggleStep(ref) {
+    var x = splitRef(ref); if (!x) return;
+    x.s.done = !x.s.done; touch(x.t); save();
+    var d = x.t.subtasks.filter(function (k) { return k.done; }).length;
+    if (x.s.done && d === x.t.subtasks.length && isOpen(x.t)) {
+      render();
+      toast("「" + x.t.title + "」的 check list 全部完成！", function () { setDone(x.t, true); }, "標記任務完成");
+    } else {
+      if (x.s.done && x.t.status === "todo") { x.t.status = "doing"; save(); }
+      render();
+    }
+  }
+  function bindChecklist(view) {
+    view.querySelectorAll("[data-cltoggle]").forEach(function (b) {
+      b.addEventListener("click", function (e) { e.stopPropagation(); var t = getTask(b.dataset.cltoggle); if (!t) return; t.clOpen = !clOpen(t); save(); render(); });
+    });
+    view.querySelectorAll("[data-clstart]").forEach(function (b) {
+      b.addEventListener("click", function (e) { e.stopPropagation(); V.clAddFor = b.dataset.clstart; V.clFocus = b.dataset.clstart; render(); });
+    });
+    view.querySelectorAll("[data-clchk]").forEach(function (b) {
+      b.addEventListener("click", function (e) { e.stopPropagation(); toggleStep(b.dataset.clchk); });
+    });
+    view.querySelectorAll("[data-cldel]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation(); var x = splitRef(b.dataset.cldel); if (!x) return;
+        var snap = JSON.parse(JSON.stringify(x.t.subtasks));
+        x.t.subtasks = x.t.subtasks.filter(function (k) { return k !== x.s; }); touch(x.t); save(); render();
+        toast("已刪除步驟「" + x.s.text + "」", function () { x.t.subtasks = snap; touch(x.t); save(); render(); });
+      });
+    });
+    view.querySelectorAll("[data-cltext]").forEach(function (sp) {
+      sp.addEventListener("click", function (e) { e.stopPropagation(); V.clEdit = sp.dataset.cltext; render(); var inp = document.querySelector('[data-cledit="' + V.clEdit + '"]'); if (inp) { inp.focus(); inp.select(); } });
+    });
+    view.querySelectorAll("[data-cledit]").forEach(function (inp) {
+      function commit(keep) {
+        if (V.clEdit !== inp.dataset.cledit) return;
+        var x = splitRef(inp.dataset.cledit); V.clEdit = null;
+        if (x && keep) { var v = inp.value.trim(); if (v) { var r = parseQuick(v); x.s.text = r.title || v; if (r.due) x.s.due = r.due; } touch(x.t); save(); }
+        render();
+      }
+      inp.addEventListener("click", function (e) { e.stopPropagation(); });
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); commit(true); } else if (e.key === "Escape") { e.stopPropagation(); commit(false); } });
+      inp.addEventListener("blur", function () { commit(true); });
+    });
+    view.querySelectorAll("[data-cladd]").forEach(function (inp) {
+      inp.addEventListener("click", function (e) { e.stopPropagation(); });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { e.stopPropagation(); V.clAddFor = null; render(); return; }
+        if (e.key !== "Enter" || e.isComposing) return;
+        e.preventDefault();
+        var t = getTask(inp.dataset.cladd), v = inp.value.trim(); if (!t || !v) return;
+        v.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (line) { t.subtasks.push(parseStep(line)); });
+        t.clOpen = true; touch(t); save(); V.clFocus = t.id; render();
+      });
+      inp.addEventListener("paste", function (e) {
+        var txt = (e.clipboardData || window.clipboardData).getData("text");
+        if (!/\n/.test(txt)) return;
+        e.preventDefault();
+        var t = getTask(inp.dataset.cladd); if (!t) return;
+        txt.split(/\r?\n/).map(function (x) { return x.replace(/^\s*([-*•・]|\d+[.)、]|\[[ xX]?\])\s*/, "").trim(); }).filter(Boolean).forEach(function (line) { t.subtasks.push(parseStep(line)); });
+        t.clOpen = true; touch(t); save(); V.clFocus = t.id; render(); toast("已貼上多個步驟");
+      });
+      inp.addEventListener("blur", function () { if (V.clAddFor === inp.dataset.cladd && !getTask(inp.dataset.cladd).subtasks.length) { setTimeout(function () { if (V.clAddFor === inp.dataset.cladd && document.activeElement !== inp) { V.clAddFor = null; render(); } }, 150); } });
+    });
+    if (V.clFocus) { var f = view.querySelector('[data-cladd="' + V.clFocus + '"]'); V.clFocus = null; if (f) f.focus(); }
   }
   function bindDrag() {
     var view = $("view"), dragId = null;
@@ -854,7 +1025,7 @@
   }
 
   /* ================= task drawer ================= */
-  function closeLayer() { $("layer").innerHTML = ""; }
+  function closeLayer() { $("layer").innerHTML = ""; if (typeof Sync !== "undefined" && Sync.pendingRender) setTimeout(Sync.flushRender, 0); }
   function openTask(id, preset) {
     var isNew = !id;
     var t = isNew ? newTask(Object.assign({ project: V.view === "project" && V.project ? V.project : DB.settings.defaultProject || "", tags: V.view === "project" && V.tag ? [V.tag] : [] }, preset || {})) : JSON.parse(JSON.stringify(getTask(id)));
@@ -874,9 +1045,10 @@
       '<label for="d-repeat">重複</label><select id="d-repeat">' + Object.keys(REPEAT).map(function (k) { return '<option value="' + k + '"' + (t.repeat === k ? " selected" : "") + ">" + REPEAT[k] + "</option>"; }).join("") + "</select>" +
       '<label for="d-tags">標籤</label><input type="text" id="d-tags" placeholder="用空白或逗號分隔" value="' + esc(t.tags.join(" ")) + '" list="dl-tags">' +
       "</div>" +
-      '<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:14px">子任務</b><span id="d-subp" style="font-size:12.5px;color:var(--muted)"></span></div>' +
+      '<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:14px">Check list（工作步驟）</b><span id="d-subp" style="font-size:12.5px;color:var(--muted)"></span></div>' +
       '<div class="progress"><div id="d-subbar"></div></div><div class="sub-list" id="d-subs" style="margin-top:6px"></div>' +
-      '<input type="text" id="d-subnew" placeholder="＋ 新增子任務（Enter）" style="width:100%;margin-top:6px;padding:7px 9px;border:1px dashed var(--line);border-radius:7px;background:transparent"></div>' +
+      '<input type="text" id="d-subnew" placeholder="＋ 新增步驟（Enter；可直接貼上多行一次新增）" style="width:100%;margin-top:6px;padding:7px 9px;border:1px dashed var(--line);border-radius:7px;background:transparent">' +
+      '<div class="tpl-row" id="d-tplrow"></div></div>' +
       '<div><b style="font-size:14px">備註</b><textarea id="d-notes" rows="6" placeholder="細節、連結、會議紀錄…" style="margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--input)">' + esc(t.notes) + "</textarea></div>" +
       '<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="d-cancel">' + (isNew ? "取消" : "關閉") + '</button><button class="btn primary" id="d-save">' + (isNew ? "新增任務" : "儲存") + "</button></div>" +
       (isNew ? "" : '<div class="meta-foot">建立：' + fmtDT(t.createdAt) + "　更新：" + fmtDT(t.updatedAt) + (t.doneAt ? "　完成：" + fmtDT(t.doneAt) : "") + "</div>") +
@@ -887,19 +1059,70 @@
     function renderSubs() {
       var box = $("d-subs");
       box.innerHTML = t.subtasks.map(function (s, i) {
-        return '<div class="sub' + (s.done ? " done" : "") + '"><button type="button" class="chk' + (s.done ? " done" : "") + '" data-si="' + i + '"></button><input type="text" data-st="' + i + '" value="' + esc(s.text) + '"><button type="button" class="icon-btn" data-sd="' + i + '" title="刪除">✕</button></div>';
+        return '<div class="sub' + (s.done ? " done" : "") + '" draggable="true" data-sdrag="' + i + '"><span class="grip" title="拖曳排序">⋮⋮</span><button type="button" class="chk' + (s.done ? " done" : "") + '" data-si="' + i + '"></button><input type="text" data-st="' + i + '" value="' + esc(s.text) + '">' +
+          '<input type="date" data-sdue="' + i + '" value="' + esc(s.due || "") + '" class="' + (s.due ? "" : "empty") + '" title="這一步的日期（選填）">' +
+          '<button type="button" class="icon-btn" data-sd="' + i + '" title="刪除">✕</button></div>';
       }).join("");
+      box.querySelectorAll("[data-sdue]").forEach(function (inp) { inp.onchange = function () { t.subtasks[+inp.dataset.sdue].due = inp.value; inp.classList.toggle("empty", !inp.value); dirty = true; }; });
+      var dragFrom = null;
+      box.querySelectorAll("[data-sdrag]").forEach(function (row) {
+        row.addEventListener("dragstart", function (e) { if (e.target.tagName === "INPUT") { e.preventDefault(); return; } dragFrom = +row.dataset.sdrag; row.classList.add("dragging"); try { e.dataTransfer.setData("text/plain", "s"); } catch (x) {} });
+        row.addEventListener("dragend", function () { row.classList.remove("dragging"); });
+        row.addEventListener("dragover", function (e) { if (dragFrom === null) return; e.preventDefault(); row.classList.add("drop-above"); });
+        row.addEventListener("dragleave", function () { row.classList.remove("drop-above"); });
+        row.addEventListener("drop", function (e) {
+          e.preventDefault(); row.classList.remove("drop-above"); if (dragFrom === null) return;
+          var to = +row.dataset.sdrag, item = t.subtasks.splice(dragFrom, 1)[0];
+          if (dragFrom < to) to--; t.subtasks.splice(to, 0, item); dragFrom = null; dirty = true; renderSubs();
+        });
+      });
       var d = t.subtasks.filter(function (s) { return s.done; }).length;
       $("d-subp").textContent = t.subtasks.length ? d + " / " + t.subtasks.length : "";
       $("d-subbar").style.width = t.subtasks.length ? (d / t.subtasks.length * 100) + "%" : "0";
       box.querySelectorAll("[data-si]").forEach(function (b) { b.onclick = function () { var s = t.subtasks[+b.dataset.si]; s.done = !s.done; dirty = true; renderSubs(); }; });
       box.querySelectorAll("[data-st]").forEach(function (inp) { inp.oninput = function () { t.subtasks[+inp.dataset.st].text = inp.value; dirty = true; }; });
       box.querySelectorAll("[data-sd]").forEach(function (b) { b.onclick = function () { t.subtasks.splice(+b.dataset.sd, 1); dirty = true; renderSubs(); }; });
+      if ($("d-tplrow") && !$("d-tplname")) renderTpl(false);
     }
     renderSubs();
     $("d-subnew").addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && !e.isComposing && this.value.trim()) { t.subtasks.push({ id: uid(), text: this.value.trim(), done: false }); this.value = ""; dirty = true; renderSubs(); }
+      if (e.key === "Enter" && !e.isComposing && this.value.trim()) { t.subtasks.push(parseStep(this.value.trim())); this.value = ""; dirty = true; renderSubs(); }
     });
+    $("d-subnew").addEventListener("paste", function (e) {
+      var txt = (e.clipboardData || window.clipboardData).getData("text"); if (!/\n/.test(txt)) return;
+      e.preventDefault();
+      txt.split(/\r?\n/).map(function (x) { return x.replace(/^\s*([-*•・]|\d+[.)、]|\[[ xX]?\])\s*/, "").trim(); }).filter(Boolean).forEach(function (line) { t.subtasks.push(parseStep(line)); });
+      dirty = true; renderSubs();
+    });
+    function renderTpl(saving) {
+      var row = $("d-tplrow"), tpls = DB.templates || [];
+      if (saving) {
+        row.innerHTML = '<input type="text" id="d-tplname" placeholder="範本名稱，例如：月報流程" style="flex:1;min-width:160px"><button type="button" class="btn sm primary" id="d-tplsave">儲存範本</button><button type="button" class="btn sm" id="d-tplcancel">取消</button>';
+        $("d-tplname").value = t.title || ""; $("d-tplname").focus(); $("d-tplname").select();
+        $("d-tplcancel").onclick = function () { renderTpl(false); };
+        var doSave = function () {
+          var name = $("d-tplname").value.trim(); if (!name) { toast("請輸入範本名稱"); return; }
+          DB.templates = DB.templates || [];
+          var items = t.subtasks.map(function (x) { return { text: x.text, offset: x.due && t.due ? diffDays(x.due, t.due) : null }; });
+          var ex = DB.templates.filter(function (k) { return k.name === name; })[0];
+          if (ex) ex.items = items; else DB.templates.push({ id: uid(), name: name, items: items }); markTemplates();
+          save(); renderTpl(false); toast("已存成範本「" + name + "」（" + items.length + " 步）");
+        };
+        $("d-tplsave").onclick = doSave;
+        $("d-tplname").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) doSave(); });
+        return;
+      }
+      row.innerHTML = (tpls.length ? '<select id="d-tplsel"><option value="">套用範本…</option>' + tpls.map(function (k) { return '<option value="' + k.id + '">' + esc(k.name) + "（" + k.items.length + " 步）</option>"; }).join("") + "</select>" : "") +
+        (t.subtasks.length ? '<button type="button" class="btn sm" id="d-tplnew">把這份 check list 存成範本</button>' : (tpls.length ? "" : '<span style="font-size:12px;color:var(--faint)">常用的流程可以存成範本，下次一鍵套用</span>'));
+      if ($("d-tplsel")) $("d-tplsel").onchange = function () {
+        var k = (DB.templates || []).filter(function (x) { return x.id === this.value; }, this)[0]; if (!k) return;
+        var base = $("d-due").value;
+        k.items.forEach(function (it) { t.subtasks.push({ id: uid(), text: it.text, done: false, due: base && it.offset !== null && it.offset !== undefined ? ymd(addDays(parseYmd(base), it.offset)) : "" }); });
+        dirty = true; renderSubs(); renderTpl(false); toast("已套用「" + k.name + "」");
+      };
+      if ($("d-tplnew")) $("d-tplnew").onclick = function () { collect(); renderTpl(true); };
+    }
+    renderTpl(false);
     document.querySelectorAll("#ov [data-seg]").forEach(function (seg) {
       seg.querySelectorAll("button").forEach(function (b) {
         b.onclick = function () {
@@ -922,7 +1145,7 @@
       t.tags = $("d-tags").value.split(/[\s,，、]+/).map(function (s) { return s.replace(/^[#＃+]/, "").trim(); }).filter(Boolean)
         .filter(function (g, i, a) { return a.indexOf(g) === i; });
       t.notes = $("d-notes").value;
-      t.subtasks = t.subtasks.filter(function (s) { return s.text.trim(); });
+      t.subtasks = t.subtasks.filter(function (s) { return s.text.trim(); }).map(function (s) { s.text = s.text.trim(); s.due = s.due || ""; return s; });
     }
     function commit() {
       collect();
@@ -970,28 +1193,33 @@
   function quickPreview() {
     var v = $("quick-in").value.trim(), box = $("quick-preview");
     if (!v) { box.innerHTML = ""; return; }
-    var r = parseQuick(v), chips = [];
+    var r = parseQuick(v.split(/[;；]/)[0]), chips = [];
     if (r.project) { var exists = DB.projects.some(function (p) { return p.name.toLowerCase().replace(/\s+/g, "").indexOf(r.project.toLowerCase()) === 0; }); chips.push('<span class="tag">專案：' + esc(r.project) + (exists ? "" : "（新）") + "</span>"); }
     else if (V.view === "project" && V.project) chips.push('<span class="tag">專案：' + esc(proj(V.project).name) + "</span>");
     if (r.due) chips.push('<span class="tag">📅 ' + esc(fmtDue({ due: r.due, time: r.time })) + "</span>");
     else if (r.time) chips.push('<span class="tag">⏰ 今天 ' + r.time + "</span>");
     if (r.priority) chips.push('<span class="tag" style="color:' + priColor(r.priority) + '">優先：' + PRI[r.priority] + "</span>");
     if (r.repeat) chips.push('<span class="tag">🔁 ' + REPEAT[r.repeat] + "</span>");
+    var stepsN = $("quick-in").value.split(/[;；]/).slice(1).filter(function (x) { return x.trim(); }).length;
+    if (stepsN) chips.push('<span class="tag">☑ ' + stepsN + " 個步驟</span>");
     r.tags.forEach(function (g) { chips.push('<span class="tag">＃' + esc(g) + "</span>"); });
     box.innerHTML = chips.join("");
   }
   function quickAdd() {
     var v = $("quick-in").value.trim(); if (!v) return;
+    var pieces = v.split(/[;；]/), steps = pieces.slice(1).map(function (x) { return x.trim(); }).filter(Boolean);
+    v = pieces[0].trim();
     var r = parseQuick(v);
     if (!r.title) { toast("請輸入任務名稱"); return; }
     var due = r.due || (r.time ? todayStr() : "");
     if (!due && (V.view === "today")) due = "";
     var t = newTask({ title: r.title, project: r.project ? findOrCreateProject(r.project) : (V.view === "project" && V.project ? V.project : DB.settings.defaultProject || ""),
-      tags: r.tags.concat(V.view === "project" && V.tag && r.tags.indexOf(V.tag) < 0 ? [V.tag] : []), priority: r.priority, due: due, time: r.time, repeat: r.repeat });
+      tags: r.tags.concat(V.view === "project" && V.tag && r.tags.indexOf(V.tag) < 0 ? [V.tag] : []), priority: r.priority, due: due, time: r.time, repeat: r.repeat,
+      subtasks: steps.map(parseStep) });
     DB.tasks.push(t); save();
     $("quick-in").value = ""; quickPreview(); render();
     var where = t.due ? fmtDue(t) : "未排日期";
-    toast("已新增「" + t.title + "」・" + where);
+    toast("已新增「" + t.title + "」・" + where + (steps.length ? "・" + steps.length + " 個步驟" : ""));
   }
   $("quick-in").addEventListener("input", quickPreview);
   $("quick-in").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); quickAdd(); } });
@@ -1031,7 +1259,8 @@
       list = list.filter(function (p) { return p.name.trim(); }); list.forEach(function (p) { p.name = p.name.trim(); });
       var ids = list.map(function (p) { return p.id; });
       DB.tasks.forEach(function (t) { if (t.project && ids.indexOf(t.project) < 0) t.project = ""; });
-      DB.projects = list; DB.settings.defaultProject = ids.indexOf($("pm-default").value) >= 0 ? $("pm-default").value : "";
+      DB.tasks.forEach(function (t) { if (t.project && ids.indexOf(t.project) < 0) { t.project = ""; touch(t); } });
+      DB.projects = list; markProjects(); DB.settings.defaultProject = ids.indexOf($("pm-default").value) >= 0 ? $("pm-default").value : "";
       if (V.view === "project" && V.project && ids.indexOf(V.project) < 0) V.view = "today";
       save(); closeLayer(); render(); toast("專案已更新");
     };
@@ -1206,6 +1435,7 @@
   function clearWallpaper() { try { localStorage.removeItem(WP_KEY); localStorage.removeItem(WP_SRC_KEY); } catch (e) {} wallpaper = null; DB.settings.wpCrop = null; applyTheme(); render(); toast("已移除桌布"); }
   if (window.matchMedia) { try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { if (DB.settings.theme === "auto") applyTheme(); }); } catch (e) {} }
   function bindSettings() {
+    Sync.bindCard();
     function seg(id, key, num) {
       $(id).querySelectorAll("button").forEach(function (b) { b.onclick = function () { DB.settings[key] = num ? +b.dataset.v : b.dataset.v; save(); render(); }; });
     }
@@ -1236,6 +1466,8 @@
       save(); try { localStorage.removeItem(WP_KEY); localStorage.removeItem(WP_SRC_KEY); } catch (e) {} wallpaper = null; render(); toast("外觀已恢復預設");
     };
     $("s-donetoday").onchange = function () { DB.settings.showDoneToday = this.checked; save(); };
+    $("s-clopen").onchange = function () { DB.settings.clOpen = this.checked; DB.tasks.forEach(function (t) { t.clOpen = null; }); save(); };
+    document.querySelectorAll("[data-tpldel]").forEach(function (b) { b.onclick = function () { DB.templates = (DB.templates || []).filter(function (k) { return k.id !== b.dataset.tpldel; }); markTemplates(); save(); render(); toast("已刪除範本"); }; });
     $("s-export").onclick = exportJson;
     $("s-csv").onclick = exportCsv;
     $("s-import").onclick = function () { $("s-file").click(); };
@@ -1246,13 +1478,16 @@
       if (!old.length) { toast("沒有 90 天前完成的任務"); return; }
       confirmBox("刪除 " + old.length + " 筆 90 天前完成的任務？", "建議先下載備份。", "刪除", function () {
         var snap = JSON.parse(JSON.stringify(DB.tasks));
+        old.forEach(function (t) { tombstone(t.id); });
         DB.tasks = DB.tasks.filter(function (t) { return old.indexOf(t) < 0; }); save(); render();
-        toast("已刪除 " + old.length + " 筆", function () { DB.tasks = snap; save(); render(); });
+        toast("已刪除 " + old.length + " 筆", function () { restoreTasks(snap); save(); render(); });
       });
     };
     $("s-wipe").onclick = function () {
       confirmBox("清空全部資料？", "所有任務與專案都會被刪除，無法復原。請先下載備份。", "清空", function () {
-        DB = { v: 1, tasks: [], projects: DEFAULT_PROJECTS.slice(), settings: DB.settings, lastBackup: null }; save(); go("today"); toast("已清空");
+        var dels = DB.deleted || {}; DB.tasks.forEach(function (t) { dels[t.id] = nowIso(); });
+        DB = { v: 1, tasks: [], projects: DEFAULT_PROJECTS.slice(), projectsAt: nowIso(), templates: [], templatesAt: nowIso(), deleted: dels, settings: DB.settings, lastBackup: null }; save(); go("today");
+        toast(Sync.enabled() ? "已清空（雲端與其他裝置也會一併清空）" : "已清空");
       });
     };
     updNotify();
@@ -1288,7 +1523,7 @@
     var head = ["任務", "專案", "狀態", "優先", "截止日", "時間", "重複", "標籤", "子任務", "備註", "建立時間", "完成時間"];
     var rows = DB.tasks.slice().sort(byDue).map(function (t) {
       return [t.title, (proj(t.project) || {}).name || "", STATUS[t.status], PRI[t.priority], t.due, t.time, REPEAT[t.repeat], t.tags.join(" "),
-        t.subtasks.map(function (s) { return (s.done ? "[x] " : "[ ] ") + s.text; }).join("; "), t.notes, fmtDT(t.createdAt), fmtDT(t.doneAt)].map(c).join(",");
+        t.subtasks.map(function (s) { return (s.done ? "[x] " : "[ ] ") + s.text + (s.due ? "（" + s.due + "）" : ""); }).join("; "), t.notes, fmtDT(t.createdAt), fmtDT(t.doneAt)].map(c).join(",");
     });
     download("我的工作任務_" + stamp() + ".csv", "﻿" + [head.join(",")].concat(rows).join("\r\n"), "text/csv;charset=utf-8");
   }
@@ -1306,7 +1541,9 @@
         '<div class="actions"><button class="btn" id="im-no">取消</button><button class="btn" id="im-merge">合併（保留兩邊）</button><button class="btn primary" id="im-replace">取代目前資料</button></div></div></div>';
       $("im-no").onclick = closeLayer;
       $("im-replace").onclick = function () {
-        DB = { v: 1, tasks: data.tasks, projects: data.projects || DEFAULT_PROJECTS, settings: Object.assign({}, DB.settings, data.settings || {}), lastBackup: data.lastBackup || null };
+        var dels0 = DB.deleted || {}, nowI = nowIso(); DB.tasks.forEach(function (t) { dels0[t.id] = nowI; });
+        data.tasks.forEach(function (t) { t.updatedAt = nowI; delete dels0[t.id]; });
+        DB = { v: 1, tasks: data.tasks, projects: data.projects || DEFAULT_PROJECTS, projectsAt: nowI, settings: Object.assign({}, DB.settings, data.settings || {}), lastBackup: data.lastBackup || null, templates: data.templates || [], templatesAt: nowI, deleted: dels0 };
         normalize(); save(); closeLayer(); go("today"); toast("已匯入 " + incoming + " 筆任務");
       };
       $("im-merge").onclick = function () {
@@ -1317,20 +1554,247 @@
           else if ((t.updatedAt || "") > (have[t.id].updatedAt || "")) { Object.assign(have[t.id], t); updated++; }
         });
         var pids = {}; DB.projects.forEach(function (p) { pids[p.id] = 1; });
-        (data.projects || []).forEach(function (p) { if (!pids[p.id]) DB.projects.push(p); });
+        (data.projects || []).forEach(function (p) { if (!pids[p.id]) DB.projects.push(p); }); markProjects(); markTemplates();
+        DB.templates = DB.templates || []; var tn = {}; DB.templates.forEach(function (k) { tn[k.name] = 1; }); (data.templates || []).forEach(function (k) { if (!tn[k.name]) DB.templates.push(k); });
         normalize(); save(); closeLayer(); render(); toast("合併完成：新增 " + added + " 筆、更新 " + updated + " 筆");
       };
     };
     r.readAsText(file);
   }
   function normalize() {
+    DB.deleted = DB.deleted || {}; DB.templates = DB.templates || []; DB.projects = DB.projects || [];
     DB.tasks.forEach(function (t) {
-      t.tags = t.tags || []; t.subtasks = t.subtasks || []; t.priority = +t.priority || 0; t.status = STATUS[t.status] ? t.status : "todo";
+      t.tags = t.tags || []; t.subtasks = (t.subtasks || []).map(function (x) { return { id: x.id || uid(), text: x.text || "", done: !!x.done, due: x.due || "" }; }); t.priority = +t.priority || 0; t.status = STATUS[t.status] ? t.status : "todo";
       t.due = t.due || ""; t.time = t.time || ""; t.repeat = REPEAT[t.repeat] !== undefined ? t.repeat : ""; t.notes = t.notes || ""; t.order = t.order || 0;
     });
-    DB.settings = Object.assign({ theme: "light", accent: "teal", customAccent: "#3a7d4f", bgColor: "", wpBlur: 0, wpDim: 20, glass: 82, contentWidth: "full", wpPos: "", weekStart: 1, showDoneToday: true, defaultProject: "" }, DB.settings || {});
+    DB.settings = Object.assign({ theme: "light", accent: "teal", customAccent: "#3a7d4f", bgColor: "", wpBlur: 0, wpDim: 20, glass: 82, contentWidth: "full", wpPos: "", clOpen: true, weekStart: 1, showDoneToday: true, defaultProject: "" }, DB.settings || {});
   }
   normalize();
+
+  /* ================= GitHub sync ================= */
+  var Sync = (function () {
+    var CFG_KEY = "mytasks.sync";
+    var cfg = null; try { cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); } catch (e) {}
+    var state = { busy: false, again: false, last: null, err: "", etag: null, sha: null, timer: null };
+    var API = (function () { try { return localStorage.getItem("mytasks.apiBase") || "https://api.github.com"; } catch (e) { return "https://api.github.com"; } })();
+    function enabled() { return !!(cfg && cfg.token && cfg.owner && cfg.repo); }
+    function saveCfg() { try { if (cfg) localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); else localStorage.removeItem(CFG_KEY); } catch (e) {} }
+    function b64enc(str) { var bytes = new TextEncoder().encode(str), bin = ""; for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); }
+    function b64dec(b64) { var bin = atob(b64.replace(/\s/g, "")), bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+    function api(method, path, body, extra) {
+      var h = { "Authorization": "Bearer " + cfg.token, "Accept": "application/vnd.github+json" };
+      if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+      if (body) h["Content-Type"] = "application/json";
+      return fetch(API + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+    }
+    function filePath() { return "/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo) + "/contents/" + (cfg.path || "tasks.json").split("/").map(encodeURIComponent).join("/"); }
+    function errText(r, j) {
+      if (r.status === 401) return "權杖無效或已過期，請重新產生一組";
+      if (r.status === 403) return (j && /rate limit/i.test(j.message || "")) ? "GitHub 暫時限制存取次數，稍後會自動再試" : "權杖沒有這個 repo 的讀寫權限（Contents: Read and write）";
+      if (r.status === 404) return "找不到這個 repo，請確認帳號、repo 名稱，以及權杖有選到這個 repo";
+      return "GitHub 回應錯誤（" + r.status + "）" + (j && j.message ? "：" + j.message : "");
+    }
+    // ---- fetch remote file: {data, sha} | {data:null, sha:null} when not found | "same" when unchanged
+    function pull(useEtag) {
+      var extra = useEtag && state.etag ? { "If-None-Match": state.etag } : null;
+      return api("GET", filePath() + "?ref=" + encodeURIComponent(cfg.branch || "main"), null, extra).then(function (r) {
+        if (r.status === 304) return "same";
+        if (r.status === 404) {
+          return api("GET", "/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo)).then(function (rr) {
+            if (rr.status === 200) return { data: null, sha: null };
+            return rr.json().catch(function () { return null; }).then(function (j) { throw new Error(errText(rr, j)); });
+          });
+        }
+        return r.json().catch(function () { return null; }).then(function (j) {
+          if (!r.ok) throw new Error(errText(r, j));
+          state.etag = r.headers.get("ETag");
+          var getText = j.content && j.encoding === "base64" ? Promise.resolve(b64dec(j.content)) :
+            api("GET", "/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo) + "/git/blobs/" + j.sha).then(function (br) { return br.json(); }).then(function (bj) { return b64dec(bj.content); });
+          return getText.then(function (txt) {
+            var data = null; try { data = JSON.parse(txt); } catch (e) { throw new Error("雲端的 tasks.json 格式壞掉了，請到 GitHub 檢查或刪除那個檔案"); }
+            return { data: data, sha: j.sha };
+          });
+        });
+      });
+    }
+    function push(payload, sha) {
+      var body = { message: "sync " + new Date().toLocaleString("zh-TW", { hour12: false }) + "（" + (cfg.device || "裝置") + "）", content: b64enc(JSON.stringify(payload)), branch: cfg.branch || "main" };
+      if (sha) body.sha = sha;
+      return api("PUT", filePath(), body).then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (j) {
+          if (r.status === 409 || r.status === 422) { var e = new Error("conflict"); e.conflict = true; throw e; }
+          if (!r.ok) throw new Error(errText(r, j));
+          state.sha = j.content && j.content.sha; state.etag = null;
+          return j;
+        });
+      });
+    }
+    // ---- merge
+    function payloadOf(d) { return { app: "mytasks-sync", v: 1, updatedAt: nowIso(), by: cfg.device || "", tasks: d.tasks, deleted: d.deleted || {}, projects: d.projects, projectsAt: d.projectsAt || "", templates: d.templates || [], templatesAt: d.templatesAt || "" }; }
+    function merge(local, remote) {
+      var dels = {}, k;
+      [local.deleted || {}, remote.deleted || {}].forEach(function (m) { for (k in m) if (!dels[k] || m[k] > dels[k]) dels[k] = m[k]; });
+      var byId = {};
+      (remote.tasks || []).forEach(function (t) { byId[t.id] = t; });
+      (local.tasks || []).forEach(function (t) { var r = byId[t.id]; if (!r || (t.updatedAt || "") >= (r.updatedAt || "")) byId[t.id] = t; });
+      var tasks = [];
+      for (k in byId) { var t = byId[k]; if (dels[k] && dels[k] >= (t.updatedAt || "")) continue; if (dels[k]) delete dels[k]; tasks.push(t); }
+      var cut = new Date(Date.now() - 120 * 86400000).toISOString();
+      for (k in dels) if (dels[k] < cut) delete dels[k];
+      var lp = (local.projectsAt || "") >= (remote.projectsAt || "");
+      var lt = (local.templatesAt || "") >= (remote.templatesAt || "");
+      return { tasks: tasks, deleted: dels,
+        projects: lp ? local.projects : (remote.projects || local.projects), projectsAt: lp ? local.projectsAt || "" : remote.projectsAt,
+        templates: lt ? (local.templates || []) : (remote.templates || []), templatesAt: lt ? local.templatesAt || "" : remote.templatesAt };
+    }
+    function sig(d) {
+      var t = (d.tasks || []).map(function (x) { return x.id + "@" + x.updatedAt; }).sort().join("|");
+      return t + "#" + Object.keys(d.deleted || {}).sort().join(",") + "#" + (d.projectsAt || "") + "#" + (d.templatesAt || "");
+    }
+    function applyMerged(m) {
+      var before = sig(DB);
+      DB.tasks = m.tasks; DB.deleted = m.deleted; DB.projects = m.projects; DB.projectsAt = m.projectsAt; DB.templates = m.templates; DB.templatesAt = m.templatesAt;
+      normalize();
+      if (sig(DB) !== before) {
+        Sync.applying = true; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} Sync.applying = false;
+        if (!$("ov") && !document.querySelector(".cl-edit") && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cladd)) render();
+        else Sync.pendingRender = true;
+        return true;
+      }
+      return false;
+    }
+    // ---- one sync round: pull → merge → push if needed
+    function run(force) {
+      if (!enabled()) return Promise.resolve();
+      if (!navigator.onLine) { state.err = "離線中，連上網路後會自動同步"; paint(); return Promise.resolve(); }
+      if (state.busy) { state.again = true; return Promise.resolve(); }
+      state.busy = true; state.err = ""; paint();
+      var attempt = 0;
+      function once() {
+        attempt++;
+        return pull(!force && !state.dirty).then(function (res) {
+          if (res === "same") { if (!state.dirty) return; return pull(false).then(handle); }
+          return handle(res);
+        });
+      }
+      function handle(res) {
+        var remote = res.data && res.data.app === "mytasks-sync" ? res.data : { tasks: [], deleted: {}, projects: null, projectsAt: "", templates: [], templatesAt: "" };
+        var m = merge(DB, remote);
+        if (!m.projects) m.projects = DB.projects;
+        var needPush = !res.data || sig(m) !== sig(remote);
+        applyMerged(m);
+        state.dirty = false;
+        if (!needPush) { state.sha = res.sha; return; }
+        return push(payloadOf(DB), res.sha).catch(function (e) {
+          if (e.conflict && attempt < 4) { state.etag = null; return once(); }
+          throw e;
+        });
+      }
+      return once().then(function () {
+        state.last = new Date(); state.err = ""; cfg.lastSync = state.last.toISOString(); saveCfg();
+      }).catch(function (e) {
+        state.err = e && e.message === "Failed to fetch" ? "連不到 GitHub（可能是網路或醫院防火牆擋住 api.github.com）" : (e && e.message) || "同步失敗";
+      }).then(function () {
+        state.busy = false; paint();
+        if (state.again) { state.again = false; setTimeout(run, 300); }
+      });
+    }
+    function schedule() { if (!enabled()) return; state.dirty = true; clearTimeout(state.timer); state.timer = setTimeout(run, 1500); }
+    function hhmm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+    function paint() {
+      var b = $("sync-btn"); if (!b) return;
+      b.classList.toggle("hidden", !enabled());
+      var dot = $("sync-dot"), txt = $("sync-txt");
+      dot.className = "sync-dot " + (state.busy ? "busy" : state.err ? "err" : state.last ? "ok" : "");
+      txt.textContent = state.busy ? "同步中…" : state.err ? "同步失敗" : state.last ? "已同步 " + hhmm(state.last) : "同步";
+      b.title = state.err || "點一下立即同步";
+      var st = $("sy-status");
+      if (st) st.innerHTML = enabled() ? (state.err ? '<span style="color:var(--red)">⚠ ' + esc(state.err) + "</span>" : state.busy ? "同步中…" : state.last ? "✓ 已同步（" + hhmm(state.last) + "）" : "已設定，等待第一次同步") : "尚未設定";
+    }
+    function cardHtml() {
+      var c = cfg || {};
+      return '<div class="card" id="sync-card"><h3>☁ 雲端同步（電腦 ↔ 手機）</h3>' +
+        (enabled() ?
+          '<p style="margin:0 0 10px;font-size:13.5px">已連到 <b>' + esc(c.owner) + "/" + esc(c.repo) + "</b>（" + esc(c.path || "tasks.json") + '），這台裝置名稱：<b>' + esc(c.device || "") + '</b></p>' +
+          '<p style="margin:0 0 10px;font-size:13.5px" id="sy-status"></p>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="sy-now">立即同步</button><button class="btn danger" id="sy-off">中斷這台裝置的同步</button></div>' +
+          '<p style="margin:10px 0 0;font-size:12.5px;color:var(--faint)">修改後約 2 秒自動上傳；每 30 秒、以及切回這個頁面時自動抓最新資料。外觀、桌布、提醒等設定不會同步，每台裝置各自保留。</p>'
+          :
+          '<p style="margin:0 0 8px;font-size:13.5px;color:var(--muted)">把任務存到你自己的<b>私人</b> GitHub repo，電腦和手機都連同一個 repo 就能同步。第一次設定約 5 分鐘：</p>' +
+          '<ol class="steps">' +
+          '<li>到 GitHub 右上角 <b>＋ → New repository</b>，名稱填 <code>my-tasks-data</code>，選 <b>Private</b>，按 Create repository。</li>' +
+          '<li>右上角頭像 → <b>Settings</b> → 左側最下面 <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>。</li>' +
+          '<li>Token name 隨便取（例如「任務同步」）；Expiration 選 <b>1 年</b>（到期後重新產生一組貼上即可）。</li>' +
+          '<li><b>Repository access</b> 選 <b>Only select repositories</b> → 選 <code>my-tasks-data</code>。</li>' +
+          '<li><b>Permissions → Repository permissions → Contents</b> 改成 <b>Read and write</b>（其他都不用動）→ 最下面 <b>Generate token</b>。</li>' +
+          '<li>複製那串 <code>github_pat_…</code>，貼到下面（只會顯示一次，可以先存在手機的密碼管理裡，等等手機也要貼）。</li></ol>' +
+          '<div class="fgrid sync-grid" style="margin-top:12px">' +
+          '<label for="sy-owner">GitHub 帳號</label><input id="sy-owner" placeholder="你的 GitHub 使用者名稱" value="' + esc(c.owner || guessOwner()) + '">' +
+          '<label for="sy-repo">Repo 名稱</label><input id="sy-repo" value="' + esc(c.repo || "my-tasks-data") + '">' +
+          '<label for="sy-token">權杖</label><input id="sy-token" type="password" placeholder="github_pat_…" autocomplete="off">' +
+          '<label for="sy-device">裝置名稱</label><input id="sy-device" placeholder="例如：辦公室電腦、手機" value="' + esc(c.device || (/Mobi|Android|iPhone/i.test(navigator.userAgent) ? "手機" : "電腦")) + '">' +
+          '<label></label><div><button class="btn primary" id="sy-connect">連線並開始同步</button> <span id="sy-msg" style="font-size:13px;margin-left:6px"></span></div></div>' +
+          '<p style="margin:10px 0 0;font-size:12.5px;color:var(--faint)">權杖只存在這台裝置的瀏覽器裡，不會放進備份檔。多人共用的電腦請勿設定；要停用時可在 GitHub 的權杖頁面直接刪除。</p>') +
+        "</div>";
+    }
+    function guessOwner() { var m = location.hostname.match(/^([^.]+)\.github\.io$/i); return m ? m[1] : ""; }
+    function bindCard() {
+      paint();
+      if ($("sy-now")) $("sy-now").onclick = function () { run(true); };
+      if ($("sy-off")) $("sy-off").onclick = function () {
+        confirmBox("中斷這台裝置的同步？", "這台裝置會停止同步，並刪除存在瀏覽器裡的權杖。任務資料會留在這台，雲端的資料也不會被刪。", "中斷同步", function () {
+          cfg = null; saveCfg(); state.last = null; state.err = ""; paint(); render(); toast("已中斷同步");
+        });
+      };
+      if ($("sy-connect")) $("sy-connect").onclick = connect;
+    }
+    function connect() {
+      var owner = $("sy-owner").value.trim().replace(/^@/, ""), repo = $("sy-repo").value.trim(), token = $("sy-token").value.trim(), device = $("sy-device").value.trim() || "裝置";
+      var msg = $("sy-msg");
+      if (!owner || !repo || !token) { msg.innerHTML = '<span style="color:var(--red)">三個欄位都要填</span>'; return; }
+      var m = repo.match(/github\.com\/([^/]+)\/([^/?#]+)/); if (m) { owner = m[1]; repo = m[2].replace(/\.git$/, ""); }
+      cfg = { owner: owner, repo: repo, token: token, branch: "main", path: "tasks.json", device: device };
+      msg.textContent = "連線中…";
+      api("GET", "/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo)).then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (j) {
+          if (!r.ok) throw new Error(errText(r, j));
+          if (!j.private) throw new Error("這個 repo 是公開的（Public），任何人都看得到你的任務。請到 repo 的 Settings 改成 Private 再連線");
+          cfg.branch = j.default_branch || "main";
+          return pull(false);
+        });
+      }).then(function (res) {
+        var remoteN = res.data && res.data.tasks ? res.data.tasks.length : 0, localN = DB.tasks.length;
+        if (remoteN && localN) {
+          $("layer").innerHTML = '<div class="center" id="syq"><div class="modal" style="width:min(480px,100%)"><h3>雲端已經有資料</h3>' +
+            '<p style="margin:0 0 6px;font-size:14px">雲端有 <b>' + remoteN + "</b> 筆任務" + (res.data.by ? "（最後由「" + esc(res.data.by) + "」更新）" : "") + "，這台裝置有 <b>" + localN + "</b> 筆。</p>" +
+            '<p style="margin:0;font-size:13.5px;color:var(--muted)">「合併」會把兩邊都保留；如果這台裝置只是先隨便試用，可以選「用雲端的資料」。</p>' +
+            '<div class="actions"><button class="btn" id="syq-cancel">取消</button><button class="btn" id="syq-remote">用雲端的資料（捨棄這台的）</button><button class="btn primary" id="syq-merge">合併兩邊（建議）</button></div></div></div>';
+          $("syq-cancel").onclick = function () { cfg = null; closeLayer(); msg.textContent = ""; };
+          $("syq-merge").onclick = function () { closeLayer(); finish(false); };
+          $("syq-remote").onclick = function () { closeLayer(); finish(true, res.data); };
+        } else finish(false);
+      }).catch(function (e) {
+        cfg = null;
+        msg.innerHTML = '<span style="color:var(--red)">' + esc(e && e.message === "Failed to fetch" ? "連不到 GitHub，請確認網路（醫院網路可能擋住 api.github.com）" : e.message) + "</span>";
+      });
+      function finish(useRemote, data) {
+        if (useRemote) {
+          DB.tasks = []; DB.deleted = {}; DB.projects = data.projects || DB.projects; DB.projectsAt = data.projectsAt || ""; DB.templates = data.templates || []; DB.templatesAt = data.templatesAt || "";
+        }
+        saveCfg(); state.etag = null;
+        run(true).then(function () { render(); toast(state.err ? "同步設定已儲存，但同步失敗：" + state.err : "同步完成！到手機上用同樣的帳號、repo 和權杖設定一次就好"); });
+      }
+    }
+    // ---- triggers
+    setInterval(function () { if (enabled() && !document.hidden) run(); }, 30000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && enabled()) run(); });
+    window.addEventListener("online", function () { if (enabled()) run(); });
+    window.addEventListener("offline", paint);
+    window.addEventListener("pagehide", function () { if (state.dirty && enabled()) run(); });
+    return { enabled: enabled, schedule: schedule, run: run, paint: paint, cardHtml: cardHtml, bindCard: bindCard, applying: false, pendingRender: false,
+      flushRender: function () { if (Sync.pendingRender) { Sync.pendingRender = false; render(); } } };
+  })();
+  $("sync-btn").onclick = function () { Sync.run(true); };
 
   /* ================= reminders ================= */
   var notified = {};
@@ -1375,6 +1839,7 @@
   setInterval(function () { checkReminders(); if (todayStr() !== lastDay) { lastDay = todayStr(); render(); } }, 30000);
 
   render(); renderFoot(); checkReminders();
+  Sync.paint(); if (Sync.enabled()) Sync.run(true);
   if (!DB.tasks.length) {
     toast("歡迎！在上方輸入框打字就能新增任務，例如：交月報 #行政 週五 !高");
   }
