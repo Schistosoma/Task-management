@@ -288,8 +288,8 @@
   .crop-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
   body.has-wp{background:transparent}
   html.has-wp-root{background:var(--paper)}
-  body.has-wp aside.side{background:var(--glass-side);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-  body.has-wp .list,body.has-wp .card,body.has-wp .kpi,body.has-wp .quick,body.has-wp .col,body.has-wp .cal,body.has-wp .empty-big,body.has-wp .banner{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  body.has-wp aside.side{background:var(--glass-side);backdrop-filter:blur(var(--pblur-side,14px));-webkit-backdrop-filter:blur(var(--pblur-side,14px))}
+  body.has-wp .list,body.has-wp .card,body.has-wp .kpi,body.has-wp .quick,body.has-wp .col,body.has-wp .cal,body.has-wp .empty-big,body.has-wp .banner{backdrop-filter:blur(var(--pblur,10px));-webkit-backdrop-filter:blur(var(--pblur,10px))}
   body.has-wp .list,body.has-wp .card,body.has-wp .kpi,body.has-wp .quick,body.has-wp .kcard{background:var(--glass-card)}
   body.has-wp .col{background:var(--glass-side)}
   body.has-wp .cal .day{background:var(--glass-card)}
@@ -374,14 +374,25 @@
   ];
   var DB = load() || { v: 1, tasks: [], projects: DEFAULT_PROJECTS, settings: {}, lastBackup: null, templates: [] };
   DB.settings = Object.assign({ theme: "light", accent: "teal", customAccent: "#3a7d4f", bgColor: "", wpBlur: 0, wpDim: 20, glass: 82, contentWidth: "full", wpPos: "", clOpen: true, weekStart: 1, showDoneToday: true, defaultProject: "" }, DB.settings || {});
-  DB.tasks = DB.tasks || []; DB.projects = DB.projects || []; DB.deleted = DB.deleted || {}; DB.templates = DB.templates || [];
+  DB.tasks = DB.tasks || []; DB.projects = DB.projects || []; DB.deleted = DB.deleted || {}; DB.templates = DB.templates || []; DB.projDel = DB.projDel || {};
+  (function () { var st = DB.settings;
+    if (st.listGlass === undefined) { st.listGlass = st.glass !== undefined ? +st.glass : 82; st.sideGlass = Math.min(100, st.listGlass + 4); st.panelBlur = 10; }
+    if (st.bgColor && !st.bgLight && !st.bgDark) st.bgLight = st.bgColor;
+  })();
   function nowIso() { return new Date().toISOString(); }
   function markProjects() { DB.projectsAt = nowIso(); }
   function markTemplates() { DB.templatesAt = nowIso(); }
   function tombstone(id) { DB.deleted[id] = nowIso(); }
   var saveTimer = null;
+  // 外觀（會同步到其他裝置）
+  var LOOK_KEYS = ["theme", "accent", "customAccent", "bgLight", "bgDark", "wpBlur", "wpDim", "listGlass", "sideGlass", "panelBlur", "contentWidth", "wpCrop", "wpId"];
+  var LOOK_DEF = { theme: "light", accent: "teal", customAccent: "#3a7d4f", bgLight: "", bgDark: "", wpBlur: 0, wpDim: 20, listGlass: 82, sideGlass: 86, panelBlur: 10, contentWidth: "full", wpCrop: null, wpId: "" };
+  function lookOf(st) { var o = {}; LOOK_KEYS.forEach(function (k) { o[k] = st[k] === undefined ? LOOK_DEF[k] : st[k]; }); return o; }
+  function lookSig(st) { return JSON.stringify(lookOf(st)); }
+  function stampLook() { var sg = lookSig(DB.settings); if (sg !== DB.lookSig) { DB.lookSig = sg; DB.lookAt = nowIso(); } }
   function save() {
     clearTimeout(saveTimer);
+    if (typeof Sync === "undefined" || !Sync.applying) stampLook();
     saveTimer = setTimeout(function () {
       try { localStorage.setItem(KEY, JSON.stringify(DB)); storageOK = true; }
       catch (e) { storageOK = false; }
@@ -473,7 +484,7 @@
     }
     for (var j = 0; j < DB.projects.length; j++) if (DB.projects[j].name.toLowerCase().replace(/\s+/g, "").indexOf(low) === 0) return DB.projects[j].id;
     var colors = ["#2d5b8a", "#0f5c56", "#5b4a8a", "#b5762b", "#9a3d5c", "#44515c", "#3a7d4f", "#8a5a2d"];
-    var np = { id: "p" + uid(), name: name, color: colors[DB.projects.length % colors.length] };
+    var np = { id: "p" + uid(), name: name, color: colors[DB.projects.length % colors.length], u: nowIso() };
     DB.projects.push(np); markProjects();
     return np.id;
   }
@@ -823,7 +834,10 @@
       (wallpaper ?
         '<label>桌布模糊</label><div class="rng"><input type="range" id="s-wpblur" min="0" max="20" step="1" value="' + (+s.wpBlur) + '"><span id="s-wpblur-v">' + (+s.wpBlur) + " px</span></div>" +
         '<label>桌布暗化</label><div class="rng"><input type="range" id="s-wpdim" min="0" max="80" step="5" value="' + (+s.wpDim) + '"><span id="s-wpdim-v">' + (+s.wpDim) + "%</span></div>" +
-        '<label>面板透明</label><div class="rng"><input type="range" id="s-glass" min="40" max="100" step="2" value="' + (+s.glass) + '"><span id="s-glass-v">' + (100 - (+s.glass)) + "%</span></div>" : "") +
+        '<label>工作清單透明度</label><div class="rng"><input type="range" id="s-lglass" min="0" max="100" step="1" value="' + (100 - (+s.listGlass)) + '"><span id="s-lglass-v">' + (100 - (+s.listGlass)) + "%</span></div>" +
+        '<label>側欄透明度</label><div class="rng"><input type="range" id="s-sglass" min="0" max="100" step="1" value="' + (100 - (+s.sideGlass)) + '"><span id="s-sglass-v">' + (100 - (+s.sideGlass)) + "%</span></div>" +
+        '<label>面板毛玻璃</label><div class="rng"><input type="range" id="s-pblur" min="0" max="24" step="1" value="' + (+s.panelBlur) + '"><span id="s-pblur-v">' + (+s.panelBlur) + " px</span></div>" +
+        '<label></label><div style="font-size:12.5px;color:var(--faint);margin-top:-6px">透明度越高越看得到桌布；毛玻璃調成 0 px，面板後面的桌布就是清楚的。字看不清楚時，可以把「桌布暗化」調高一點</div>' : "") +
       '<label>任務清單寬度</label><div class="seg" id="s-cw">' + [["full", "全寬"], ["left", "靠左"], ["center", "置中"]].map(function (o) { return '<button data-v="' + o[0] + '"' + (s.contentWidth === o[0] ? ' class="sel"' : "") + ">" + o[1] + "</button>"; }).join("") + "</div>" +
       '<label></label><div style="font-size:12.5px;color:var(--faint);margin-top:-6px">「靠左」「置中」會把清單縮窄，旁邊露出桌布（看板、行事曆維持全寬）</div>' +
       '<label></label><div><button class="btn sm" id="s-ui-reset">外觀全部恢復預設</button></div>' +
@@ -889,8 +903,8 @@
   function renderFoot() {
     var lb = DB.lastBackup, days = lb ? Math.floor((Date.now() - new Date(lb)) / 86400000) : null;
     $("side-foot").innerHTML = !storageOK ? '<span class="warn">⚠ 瀏覽器無法儲存資料</span>' :
-      (typeof Sync !== "undefined" && Sync.enabled()) ? '☁ 雲端同步已開啟<br><span style="color:var(--faint)">v1.4</span>' :
-      (lb ? "上次備份：" + (days === 0 ? "今天" : days + " 天前") : '<span class="warn">尚未備份過</span>') + '<br><span style="color:var(--faint)">v1.4</span>';
+      (typeof Sync !== "undefined" && Sync.enabled()) ? '☁ 雲端同步已開啟<br><span style="color:var(--faint)">v1.6</span>' :
+      (lb ? "上次備份：" + (days === 0 ? "今天" : days + " 天前") : '<span class="warn">尚未備份過</span>') + '<br><span style="color:var(--faint)">v1.6</span>';
   }
   function renderBanners() {
     var h = "";
@@ -1260,6 +1274,9 @@
       var ids = list.map(function (p) { return p.id; });
       DB.tasks.forEach(function (t) { if (t.project && ids.indexOf(t.project) < 0) t.project = ""; });
       DB.tasks.forEach(function (t) { if (t.project && ids.indexOf(t.project) < 0) { t.project = ""; touch(t); } });
+      var now = nowIso(), old = {}; DB.projects.forEach(function (p) { old[p.id] = p; });
+      list.forEach(function (p) { var o = old[p.id]; if (!o || o.name !== p.name || o.color !== p.color) p.u = now; delete p.lost; delete DB.projDel[p.id]; });
+      DB.projects.forEach(function (p) { if (ids.indexOf(p.id) < 0) DB.projDel[p.id] = now; });
       DB.projects = list; markProjects(); DB.settings.defaultProject = ids.indexOf($("pm-default").value) >= 0 ? $("pm-default").value : "";
       if (V.view === "project" && V.project && ids.indexOf(V.project) < 0) V.view = "today";
       save(); closeLayer(); render(); toast("專案已更新");
@@ -1274,15 +1291,19 @@
   function mix(a, b, t) { var x = hexRgb(a), y = hexRgb(b); return rgbHex([0, 1, 2].map(function (i) { return x[i] + (y[i] - x[i]) * t; })); }
   function lum(h) { var c = hexRgb(h).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
   function rgba(h, a) { var c = hexRgb(h); return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
-  var WP_KEY = "mytasks.wallpaper", wallpaper = null;
+  var WP_KEY = "mytasks.wallpaper", WP_ID_KEY = "mytasks.wallpaper.id", wallpaper = null;
   try { wallpaper = localStorage.getItem(WP_KEY); } catch (e) {}
+  function localWpId() { try { return localStorage.getItem(WP_ID_KEY) || ""; } catch (e) { return ""; } }
+  if (wallpaper && !DB.settings.wpId) { DB.settings.wpId = "w" + uid(); try { localStorage.setItem(WP_ID_KEY, DB.settings.wpId); } catch (e) {} }
+  // 第一次載入：外觀有自訂才算「新」，沒動過的裝置不會蓋掉雲端的外觀
+  if (!DB.lookSig) { DB.lookSig = lookSig(DB.settings); DB.lookAt = DB.lookSig === JSON.stringify(lookOf({})) ? "" : nowIso(); }
 
   function applyTheme() {
     var s = DB.settings, root = document.documentElement, st = root.style;
     var dark = s.theme === "dark" || (s.theme === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
     root.setAttribute("data-theme", dark ? "dark" : "light");
     root.setAttribute("data-accent", s.accent === "custom" ? "custom" : s.accent);
-    ["--accent", "--accent-ink", "--accent-soft", "--on-accent", "--paper", "--side", "--hover", "--glass-card", "--glass-side", "--wp-text", "--wp-shadow"].forEach(function (k) { st.removeProperty(k); });
+    ["--accent", "--accent-ink", "--accent-soft", "--on-accent", "--paper", "--side", "--hover", "--glass-card", "--glass-side", "--wp-text", "--wp-shadow", "--pblur", "--pblur-side"].forEach(function (k) { st.removeProperty(k); });
     if (s.accent === "custom" && hexRgb(s.customAccent)) {
       var a = s.customAccent;
       st.setProperty("--accent", a);
@@ -1303,9 +1324,10 @@
     document.body.classList.toggle("has-wp", on);
     root.classList.toggle("has-wp-root", on);
     if (on) {
-      var g = (+s.glass || 82) / 100;
+      var g = (s.listGlass === undefined ? 82 : +s.listGlass) / 100, gs = (s.sideGlass === undefined ? 86 : +s.sideGlass) / 100, pb = s.panelBlur === undefined ? 10 : +s.panelBlur;
       st.setProperty("--glass-card", hexRgb(card) ? rgba(card, g) : card);
-      st.setProperty("--glass-side", hexRgb(side) ? rgba(side, Math.min(1, g + .04)) : side);
+      st.setProperty("--glass-side", hexRgb(side) ? rgba(side, gs) : side);
+      st.setProperty("--pblur", pb + "px"); st.setProperty("--pblur-side", Math.round(pb * 1.4) + "px");
       st.setProperty("--wp-text", dark ? "#f2f4f1" : "#ffffff");
       st.setProperty("--wp-shadow", "0 1px 3px rgba(0,0,0,.55)");
       wpEl.style.backgroundImage = "url(" + wallpaper + ")";
@@ -1429,10 +1451,11 @@
         if (!ok) { try { localStorage.removeItem(WP_SRC_KEY); } catch (e) {} }
       }
       DB.settings.wpCrop = { x: B.x / dw, y: B.y / dh, w: B.w / dw };
+      DB.settings.wpId = "w" + uid(); try { localStorage.setItem(WP_ID_KEY, DB.settings.wpId); } catch (e) {}
       save(); closeLayer(); applyTheme(); render(); toast("桌布已更新");
     };
   }
-  function clearWallpaper() { try { localStorage.removeItem(WP_KEY); localStorage.removeItem(WP_SRC_KEY); } catch (e) {} wallpaper = null; DB.settings.wpCrop = null; applyTheme(); render(); toast("已移除桌布"); }
+  function clearWallpaper() { try { localStorage.removeItem(WP_KEY); localStorage.removeItem(WP_SRC_KEY); localStorage.removeItem(WP_ID_KEY); } catch (e) {} wallpaper = null; DB.settings.wpCrop = null; DB.settings.wpId = ""; save(); applyTheme(); render(); toast("已移除桌布"); }
   if (window.matchMedia) { try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { if (DB.settings.theme === "auto") applyTheme(); }); } catch (e) {} }
   function bindSettings() {
     Sync.bindCard();
@@ -1456,14 +1479,14 @@
     if ($("s-wp-del")) $("s-wp-del").onclick = clearWallpaper;
     if ($("s-wp-crop")) $("s-wp-crop").onclick = recropWallpaper;
     seg("s-cw", "contentWidth");
-    [["s-wpblur", "wpBlur", function (v) { return v + " px"; }], ["s-wpdim", "wpDim", function (v) { return v + "%"; }], ["s-glass", "glass", function (v) { return (100 - v) + "%"; }]].forEach(function (x) {
+    [["s-wpblur", "wpBlur", function (v) { return v + " px"; }], ["s-wpdim", "wpDim", function (v) { return v + "%"; }], ["s-lglass", "listGlass", function (v) { return v + "%"; }, true], ["s-sglass", "sideGlass", function (v) { return v + "%"; }, true], ["s-pblur", "panelBlur", function (v) { return v + " px"; }]].forEach(function (x) {
       var el = $(x[0]); if (!el) return;
-      el.addEventListener("input", function () { DB.settings[x[1]] = +this.value; $(x[0] + "-v").textContent = x[2](+this.value); applyTheme(); });
+      el.addEventListener("input", function () { DB.settings[x[1]] = x[3] ? 100 - this.value : +this.value; $(x[0] + "-v").textContent = x[2](+this.value); applyTheme(); });
       el.addEventListener("change", function () { save(); });
     });
     $("s-ui-reset").onclick = function () {
-      Object.assign(DB.settings, { theme: "light", accent: "teal", bgColor: "", bgLight: "", bgDark: "", wpBlur: 0, wpDim: 20, glass: 82, contentWidth: "full", wpCrop: null });
-      save(); try { localStorage.removeItem(WP_KEY); localStorage.removeItem(WP_SRC_KEY); } catch (e) {} wallpaper = null; render(); toast("外觀已恢復預設");
+      Object.assign(DB.settings, { theme: "light", accent: "teal", bgColor: "", bgLight: "", bgDark: "", wpBlur: 0, wpDim: 20, glass: 82, listGlass: 82, sideGlass: 86, panelBlur: 10, contentWidth: "full", wpCrop: null, wpId: "" });
+      try { localStorage.removeItem(WP_KEY); localStorage.removeItem(WP_SRC_KEY); localStorage.removeItem(WP_ID_KEY); } catch (e) {} wallpaper = null; save(); render(); toast("外觀已恢復預設");
     };
     $("s-donetoday").onchange = function () { DB.settings.showDoneToday = this.checked; save(); };
     $("s-clopen").onchange = function () { DB.settings.clOpen = this.checked; DB.tasks.forEach(function (t) { t.clOpen = null; }); save(); };
@@ -1486,7 +1509,7 @@
     $("s-wipe").onclick = function () {
       confirmBox("清空全部資料？", "所有任務與專案都會被刪除，無法復原。請先下載備份。", "清空", function () {
         var dels = DB.deleted || {}; DB.tasks.forEach(function (t) { dels[t.id] = nowIso(); });
-        DB = { v: 1, tasks: [], projects: DEFAULT_PROJECTS.slice(), projectsAt: nowIso(), templates: [], templatesAt: nowIso(), deleted: dels, settings: DB.settings, lastBackup: null }; save(); go("today");
+        var pd = DB.projDel || {}, nw = nowIso(); DB.projects.forEach(function (p) { pd[p.id] = nw; }); DB = { v: 1, tasks: [], projDel: pd, projects: DEFAULT_PROJECTS.map(function (p) { delete pd[p.id]; return Object.assign({}, p, { u: nw }); }), projectsAt: nw, templates: [], templatesAt: nowIso(), deleted: dels, settings: DB.settings, lastBackup: null }; save(); go("today");
         toast(Sync.enabled() ? "已清空（雲端與其他裝置也會一併清空）" : "已清空");
       });
     };
@@ -1543,7 +1566,9 @@
       $("im-replace").onclick = function () {
         var dels0 = DB.deleted || {}, nowI = nowIso(); DB.tasks.forEach(function (t) { dels0[t.id] = nowI; });
         data.tasks.forEach(function (t) { t.updatedAt = nowI; delete dels0[t.id]; });
-        DB = { v: 1, tasks: data.tasks, projects: data.projects || DEFAULT_PROJECTS, projectsAt: nowI, settings: Object.assign({}, DB.settings, data.settings || {}), lastBackup: data.lastBackup || null, templates: data.templates || [], templatesAt: nowI, deleted: dels0 };
+        var pd0 = DB.projDel || {}; DB.projects.forEach(function (p) { pd0[p.id] = nowI; });
+        var np0 = (data.projects || DEFAULT_PROJECTS).map(function (p) { delete pd0[p.id]; return Object.assign({}, p, { u: nowI }); });
+        DB = { v: 1, tasks: data.tasks, projects: np0, projDel: pd0, projectsAt: nowI, settings: Object.assign({}, DB.settings, data.settings || {}), lastBackup: data.lastBackup || null, templates: data.templates || [], templatesAt: nowI, deleted: dels0 };
         normalize(); save(); closeLayer(); go("today"); toast("已匯入 " + incoming + " 筆任務");
       };
       $("im-merge").onclick = function () {
@@ -1554,7 +1579,7 @@
           else if ((t.updatedAt || "") > (have[t.id].updatedAt || "")) { Object.assign(have[t.id], t); updated++; }
         });
         var pids = {}; DB.projects.forEach(function (p) { pids[p.id] = 1; });
-        (data.projects || []).forEach(function (p) { if (!pids[p.id]) DB.projects.push(p); }); markProjects(); markTemplates();
+        (data.projects || []).forEach(function (p) { if (!pids[p.id]) { DB.projects.push(Object.assign({}, p, { u: nowIso() })); delete DB.projDel[p.id]; } }); markProjects(); markTemplates();
         DB.templates = DB.templates || []; var tn = {}; DB.templates.forEach(function (k) { tn[k.name] = 1; }); (data.templates || []).forEach(function (k) { if (!tn[k.name]) DB.templates.push(k); });
         normalize(); save(); closeLayer(); render(); toast("合併完成：新增 " + added + " 筆、更新 " + updated + " 筆");
       };
@@ -1562,7 +1587,15 @@
     r.readAsText(file);
   }
   function normalize() {
-    DB.deleted = DB.deleted || {}; DB.templates = DB.templates || []; DB.projects = DB.projects || [];
+    DB.deleted = DB.deleted || {}; DB.templates = DB.templates || []; DB.projects = DB.projects || []; DB.projDel = DB.projDel || {};
+    // 任務指到不存在的專案：補一個「待命名」專案，任務不會變成看不到（同步後若另一台有原本的名稱，會自動換回來）
+    var pidx = {}; DB.projects.forEach(function (p) { pidx[p.id] = 1; });
+    DB.tasks.forEach(function (t) {
+      if (t.project && !pidx[t.project]) {
+        if (DB.projDel[t.project]) return;
+        pidx[t.project] = 1; DB.projects.push({ id: t.project, name: "待命名專案", color: "#7a7a7a", u: "", lost: true });
+      }
+    });
     DB.tasks.forEach(function (t) {
       t.tags = t.tags || []; t.subtasks = (t.subtasks || []).map(function (x) { return { id: x.id || uid(), text: x.text || "", done: !!x.done, due: x.due || "" }; }); t.priority = +t.priority || 0; t.status = STATUS[t.status] ? t.status : "todo";
       t.due = t.due || ""; t.time = t.time || ""; t.repeat = REPEAT[t.repeat] !== undefined ? t.repeat : ""; t.notes = t.notes || ""; t.order = t.order || 0;
@@ -1629,8 +1662,54 @@
         });
       });
     }
+    // ---- 桌布：另存一個 wallpaper.json（圖片比較大，不放進 tasks.json）
+    function wpPath() { var p = (cfg.path || "tasks.json").split("/"); p[p.length - 1] = "wallpaper.json"; return "/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo) + "/contents/" + p.map(encodeURIComponent).join("/"); }
+    function wpMeta() {
+      return api("GET", wpPath() + "?ref=" + encodeURIComponent(cfg.branch || "main")).then(function (r) {
+        if (r.status === 404) return null;
+        return r.json().then(function (j) { if (!r.ok) throw new Error(errText(r, j)); return j; });
+      });
+    }
+    function wpDownload() {
+      return api("GET", wpPath() + "?ref=" + encodeURIComponent(cfg.branch || "main"), null, { "Accept": "application/vnd.github.raw" }).then(function (r) {
+        if (r.status === 404) return null; if (!r.ok) throw new Error("桌布下載失敗（" + r.status + "）");
+        return r.text().then(function (t) { try { return JSON.parse(t); } catch (e) { return null; } });
+      });
+    }
+    function wpUpload(id, data) {
+      return wpMeta().then(function (meta) {
+        var body = { message: "wallpaper（" + (cfg.device || "裝置") + "）", content: b64enc(JSON.stringify({ id: id, data: data })), branch: cfg.branch || "main" };
+        if (meta && meta.sha) body.sha = meta.sha;
+        return api("PUT", wpPath(), body).then(function (r) { if (!r.ok) return r.json().catch(function () { return null; }).then(function (j) { throw new Error("桌布上傳失敗：" + errText(r, j)); }); });
+      });
+    }
+    var wpBusy = false;
+    function wpStep() {
+      var want = DB.settings.wpId || "", have = localWpId();
+      if (wpBusy) return Promise.resolve();
+      if (want && have === want && wallpaper && cfg.wpUp !== want) {
+        wpBusy = true;
+        return wpUpload(want, wallpaper).then(function () { cfg.wpUp = want; saveCfg(); }).catch(function (e) { state.err = e.message; }).then(function () { wpBusy = false; });
+      }
+      if (want && have !== want) {
+        wpBusy = true;
+        return wpDownload().then(function (f) {
+          if (f && f.id === DB.settings.wpId && f.data) {
+            try { localStorage.setItem(WP_KEY, f.data); localStorage.setItem(WP_ID_KEY, f.id); localStorage.removeItem(WP_SRC_KEY); } catch (e) { state.err = "桌布太大，這台裝置存不下"; return; }
+            wallpaper = f.data; cfg.wpUp = f.id; saveCfg(); applyTheme(); if (V.view === "settings") render();
+          }
+        }).catch(function (e) { state.err = e.message; }).then(function () { wpBusy = false; });
+      }
+      return Promise.resolve();
+    }
+    function applyWpFromCloud() {
+      if (!DB.settings.wpId && wallpaper && localWpId()) {
+        try { localStorage.removeItem(WP_KEY); localStorage.removeItem(WP_SRC_KEY); localStorage.removeItem(WP_ID_KEY); } catch (e) {}
+        wallpaper = null;
+      }
+    }
     // ---- merge
-    function payloadOf(d) { return { app: "mytasks-sync", v: 1, updatedAt: nowIso(), by: cfg.device || "", tasks: d.tasks, deleted: d.deleted || {}, projects: d.projects, projectsAt: d.projectsAt || "", templates: d.templates || [], templatesAt: d.templatesAt || "" }; }
+    function payloadOf(d) { return { app: "mytasks-sync", v: 1, updatedAt: nowIso(), by: cfg.device || "", tasks: d.tasks, deleted: d.deleted || {}, projects: d.projects, projDel: d.projDel || {}, projectsAt: d.projectsAt || "", look: lookOf(d.settings || {}), lookAt: d.lookAt || "", templates: d.templates || [], templatesAt: d.templatesAt || "" }; }
     function merge(local, remote) {
       var dels = {}, k;
       [local.deleted || {}, remote.deleted || {}].forEach(function (m) { for (k in m) if (!dels[k] || m[k] > dels[k]) dels[k] = m[k]; });
@@ -1641,21 +1720,51 @@
       for (k in byId) { var t = byId[k]; if (dels[k] && dels[k] >= (t.updatedAt || "")) continue; if (dels[k]) delete dels[k]; tasks.push(t); }
       var cut = new Date(Date.now() - 120 * 86400000).toISOString();
       for (k in dels) if (dels[k] < cut) delete dels[k];
-      var lp = (local.projectsAt || "") >= (remote.projectsAt || "");
+      var lp = (local.projectsAt || "") > (remote.projectsAt || "");
+      var pdel = {};
+      [local.projDel || {}, remote.projDel || {}].forEach(function (m) { for (k in m) if (!pdel[k] || m[k] > pdel[k]) pdel[k] = m[k]; });
+      var projects = mergeProjects(local.projects || [], remote.projects, pdel, lp);
       var lt = (local.templatesAt || "") >= (remote.templatesAt || "");
+      var ll = !remote.look || (local.lookAt || "") > (remote.lookAt || "") || (!remote.lookAt && !!local.lookAt);
+      var lookM = ll ? lookOf(local.settings || {}) : lookOf(remote.look), lookAtM = ll ? (local.lookAt || "") : (remote.lookAt || "");
       return { tasks: tasks, deleted: dels,
-        projects: lp ? local.projects : (remote.projects || local.projects), projectsAt: lp ? local.projectsAt || "" : remote.projectsAt,
+        look: lookM, lookAt: lookAtM, settings: local.settings,
+        projects: projects, projDel: pdel, projectsAt: lp ? local.projectsAt || "" : (remote.projectsAt || local.projectsAt || ""),
         templates: lt ? (local.templates || []) : (remote.templates || []), templatesAt: lt ? local.templatesAt || "" : remote.templatesAt };
     }
+    // 專案逐一合併：同一個專案取較新的修改；這台沒動過的預設專案不會蓋掉雲端；刪除會同步
+    var DEF = {}; DEFAULT_PROJECTS.forEach(function (p) { DEF[p.id] = p.name; });
+    function pristine(p) { return !p.u && DEF[p.id] === p.name; }
+    function mergeProjects(L, Rm, pdel, localFirst) {
+      if (!Rm) return L.slice();
+      var lm = {}, rm = {}, out = {}, k;
+      L.forEach(function (p) { lm[p.id] = p; }); Rm.forEach(function (p) { rm[p.id] = p; });
+      for (k in lm) {
+        var a = lm[k], b = rm[k];
+        if (!b) { if (pristine(a) || a.lost) continue; out[k] = a; continue; }
+        if (a.lost && !b.lost) out[k] = b; else if (b.lost && !a.lost) out[k] = a;
+        else out[k] = (a.u || "") > (b.u || "") ? a : b;
+      }
+      for (k in rm) if (!out[k] && !lm[k]) out[k] = rm[k];
+      for (k in out) if (pdel[k] && pdel[k] >= (out[k].u || "")) delete out[k]; else if (pdel[k]) delete pdel[k];
+      var order = (localFirst ? L.concat(Rm) : Rm.concat(L)), seen = {}, res = [];
+      order.forEach(function (p) { if (out[p.id] && !seen[p.id]) { seen[p.id] = 1; res.push(out[p.id]); } });
+      return res;
+    }
+    function psig(d) { return (d.projects || []).map(function (p) { return p.id + "@" + (p.u || "") + (p.lost ? "?" : ""); }).join(",") + "~" + Object.keys(d.projDel || {}).sort().join(","); }
     function sig(d) {
       var t = (d.tasks || []).map(function (x) { return x.id + "@" + x.updatedAt; }).sort().join("|");
-      return t + "#" + Object.keys(d.deleted || {}).sort().join(",") + "#" + (d.projectsAt || "") + "#" + (d.templatesAt || "");
+      return t + "#" + Object.keys(d.deleted || {}).sort().join(",") + "#" + psig(d) + "#" + (d.templatesAt || "") + "#" + (d.lookAt || "") + JSON.stringify(d.look || lookOf(d.settings || {}));
     }
     function applyMerged(m) {
       var before = sig(DB);
-      DB.tasks = m.tasks; DB.deleted = m.deleted; DB.projects = m.projects; DB.projectsAt = m.projectsAt; DB.templates = m.templates; DB.templatesAt = m.templatesAt;
+      DB.tasks = m.tasks; DB.deleted = m.deleted; DB.projects = m.projects; DB.projDel = m.projDel; DB.projectsAt = m.projectsAt;
+      var lookChanged = lookSig(DB.settings) !== JSON.stringify(m.look);
+      if (lookChanged) { Object.assign(DB.settings, m.look); DB.lookSig = lookSig(DB.settings); }
+      DB.lookAt = m.lookAt; DB.templates = m.templates; DB.templatesAt = m.templatesAt;
       normalize();
-      if (sig(DB) !== before) {
+      if (lookChanged) { applyWpFromCloud(); applyTheme(); }
+      if (sig(DB) !== before || lookChanged) {
         Sync.applying = true; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} Sync.applying = false;
         if (!$("ov") && !document.querySelector(".cl-edit") && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cladd)) render();
         else Sync.pendingRender = true;
@@ -1690,7 +1799,8 @@
           throw e;
         });
       }
-      return once().then(function () {
+      return once().then(wpStep).then(function () {
+        if (state.err) throw new Error(state.err);
         state.last = new Date(); state.err = ""; cfg.lastSync = state.last.toISOString(); saveCfg();
       }).catch(function (e) {
         state.err = e && e.message === "Failed to fetch" ? "連不到 GitHub（可能是網路或醫院防火牆擋住 api.github.com）" : (e && e.message) || "同步失敗";
@@ -1718,7 +1828,7 @@
           '<p style="margin:0 0 10px;font-size:13.5px">已連到 <b>' + esc(c.owner) + "/" + esc(c.repo) + "</b>（" + esc(c.path || "tasks.json") + '），這台裝置名稱：<b>' + esc(c.device || "") + '</b></p>' +
           '<p style="margin:0 0 10px;font-size:13.5px" id="sy-status"></p>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="sy-now">立即同步</button><button class="btn danger" id="sy-off">中斷這台裝置的同步</button></div>' +
-          '<p style="margin:10px 0 0;font-size:12.5px;color:var(--faint)">修改後約 2 秒自動上傳；每 30 秒、以及切回這個頁面時自動抓最新資料。外觀、桌布、提醒等設定不會同步，每台裝置各自保留。</p>'
+          '<p style="margin:10px 0 0;font-size:12.5px;color:var(--faint)">修改後約 2 秒自動上傳；每 30 秒、以及切回這個頁面時自動抓最新資料。外觀（顏色、桌布、透明度）也會同步；提醒通知等設定每台裝置各自保留。</p>'
           :
           '<p style="margin:0 0 8px;font-size:13.5px;color:var(--muted)">把任務存到你自己的<b>私人</b> GitHub repo，電腦和手機都連同一個 repo 就能同步。第一次設定約 5 分鐘：</p>' +
           '<ol class="steps">' +
@@ -1779,7 +1889,7 @@
       });
       function finish(useRemote, data) {
         if (useRemote) {
-          DB.tasks = []; DB.deleted = {}; DB.projects = data.projects || DB.projects; DB.projectsAt = data.projectsAt || ""; DB.templates = data.templates || []; DB.templatesAt = data.templatesAt || "";
+          DB.tasks = []; DB.deleted = {}; DB.projects = data.projects || DB.projects; DB.projDel = data.projDel || {}; DB.projectsAt = data.projectsAt || ""; DB.lookAt = ""; DB.templates = data.templates || []; DB.templatesAt = data.templatesAt || "";
         }
         saveCfg(); state.etag = null;
         run(true).then(function () { render(); toast(state.err ? "同步設定已儲存，但同步失敗：" + state.err : "同步完成！到手機上用同樣的帳號、repo 和權杖設定一次就好"); });
